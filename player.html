@@ -1440,17 +1440,34 @@
 
         }
 
-        /* INITIALIZE */
+        
+        /* INITIALIZE ONLINE PLAYER */
 
-        player = loadPlayer();
+        window.onlinePlayerUI = {
 
-        savePlayer();
+            setPlayer(data) {
 
-        renderPlayer();
+                player = data;
+
+            }
+
+        };
+
+        document.querySelectorAll(".demo-panel")
+            .forEach(element => {
+
+                element.classList.add("hidden");
+
+            });
 
         createSparkles();
 
     </script>
 
+    <script type="module"
+            src="./player-online.js?v=1.0">
+    </script>
+
 </body>
 </html>
+
