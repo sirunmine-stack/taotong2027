@@ -9,6 +9,7 @@ import {
     getPlayerJoinURL,
     collection,
     doc,
+    getDoc,
     setDoc,
     updateDoc,
     onSnapshot,
@@ -18,22 +19,61 @@ import {
 
 /* ==========================================
    TAOTONG ROYAL FORTUNE 2027
-   ADMIN ONLINE V1.0
+   ADMIN ONLINE V1.1
+   QR CODE & INVITATION LINK FIX
 ========================================== */
 
 const $ = id => document.getElementById(id);
 
+const ROOM_KEY = "taotong2027_online_room";
+
 let roomId = null;
 let roomRef = null;
+
 let unsubscribeRoom = null;
 let unsubscribeRequests = null;
 let unsubscribePlayers = null;
+
 let creatingRoom = false;
+let startingGame = false;
+let qrLibraryPromise = null;
 
-const ROOM_KEY = "taotong2027_online_room";
+const processingRequests = new Set();
 
-const formatNumber = number =>
-    String(number).padStart(2, "0");
+const delay = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
+/* ==========================================
+   SCREEN CONTROLLER
+========================================== */
+
+function showScreen(screenId) {
+
+    const screens = [
+        "adminLoginScreen",
+        "setupScreen",
+        "lobbyScreen",
+        "readyScreen",
+        "ceremonyScreen",
+        "fortuneGameScreen"
+    ];
+
+    screens.forEach(id => {
+
+        const element = $(id);
+
+        if (element) {
+
+            element.classList.toggle(
+                "hidden",
+                id !== screenId
+            );
+
+        }
+
+    });
+
+}
 
 /* ==========================================
    ADMIN LOGIN SCREEN
@@ -41,9 +81,13 @@ const formatNumber = number =>
 
 function createLoginScreen() {
 
-    const section = document.createElement("section");
+    if ($("adminLoginScreen")) return;
+
+    const section =
+        document.createElement("section");
 
     section.id = "adminLoginScreen";
+
     section.className = "royal-card";
 
     section.style.cssText = `
@@ -122,6 +166,14 @@ function createLoginScreen() {
            ">
         </p>
 
+        <p style="
+            color:#DEC38D;
+            font-size:12px;
+            margin-top:20px;
+        ">
+            ADMIN ONLINE V1.1
+        </p>
+
     `;
 
     $("setupScreen").before(section);
@@ -140,6 +192,7 @@ async function handleAdminLogin(event) {
     event.preventDefault();
 
     $("adminLoginButton").disabled = true;
+
     $("adminLoginError").textContent = "";
 
     try {
@@ -155,17 +208,26 @@ async function handleAdminLogin(event) {
 
     } catch (error) {
 
+        console.error(error);
+
         $("adminLoginError").textContent =
             error.message;
+
+        showScreen("adminLoginScreen");
 
     } finally {
 
         $("adminPassword").value = "";
+
         $("adminLoginButton").disabled = false;
 
     }
 
 }
+
+/* ==========================================
+   SHOW ADMIN
+========================================== */
 
 async function showAdmin() {
 
@@ -177,22 +239,17 @@ async function showAdmin() {
 
     }
 
-    $("adminLoginScreen")
-        .classList.add("hidden");
-
-    $("setupScreen")
-        .classList.remove("hidden");
+    showScreen("setupScreen");
 
     createLogoutButton();
 
-    const previousRoom = localStorage.getItem(
-        ROOM_KEY
-    );
+    const previousRoom =
+        localStorage.getItem(ROOM_KEY);
 
     if (previousRoom) {
 
         const resume = confirm(
-            "ต้องการกลับเข้าสู่ห้องออนไลน์เดิมหรือไม่?"
+            "พบห้องเกมออนไลน์เดิม ต้องการกลับเข้าสู่ห้องเดิมหรือไม่?"
         );
 
         if (resume) {
@@ -217,6 +274,7 @@ function createLogoutButton() {
         document.createElement("button");
 
     button.id = "adminLogoutButton";
+
     button.className = "secondary-button";
 
     button.textContent = "Logout";
@@ -229,15 +287,23 @@ function createLogoutButton() {
 
     button.onclick = async () => {
 
-        if (!confirm("ต้องการออกจากระบบหรือไม่?")) {
-            return;
+        if (!confirm(
+            "ต้องการออกจากระบบหรือไม่?"
+        )) return;
+
+        try {
+
+            await logoutUser();
+
+            stopListeners();
+
+            location.reload();
+
+        } catch (error) {
+
+            alert(error.message);
+
         }
-
-        stopListeners();
-
-        await logoutUser();
-
-        location.reload();
 
     };
 
@@ -247,7 +313,7 @@ function createLogoutButton() {
 }
 
 /* ==========================================
-   ROOM CREATION
+   CREATE ONLINE ROOM
 ========================================== */
 
 async function createOnlineRoom() {
@@ -272,7 +338,9 @@ async function createOnlineRoom() {
         total > 12
     ) {
 
-        alert("จำนวนผู้เล่นต้องอยู่ระหว่าง 2–12 คน");
+        alert(
+            "จำนวนผู้เล่นต้องอยู่ระหว่าง 2–12 คน"
+        );
 
         return;
 
@@ -341,43 +409,91 @@ async function openRoom(id) {
 
     stopListeners();
 
-    roomId = id;
-
-    roomRef = doc(
+    const targetRef = doc(
         db,
         "games",
-        roomId
+        id
     );
+
+    const snapshot = await getDoc(targetRef);
+
+    if (!snapshot.exists()) {
+
+        localStorage.removeItem(ROOM_KEY);
+
+        showScreen("setupScreen");
+
+        alert("ไม่พบห้องเกมเดิม");
+
+        return;
+
+    }
+
+    const room = snapshot.data();
+
+    roomId = id;
+
+    roomRef = targetRef;
 
     localStorage.setItem(
         ROOM_KEY,
         roomId
     );
 
-    $("setupScreen").classList.add("hidden");
-    $("readyScreen").classList.add("hidden");
-    $("ceremonyScreen").classList.add("hidden");
-
-    if ($("fortuneGameScreen")) {
-
-        $("fortuneGameScreen")
-            .classList.add("hidden");
-
-    }
-
-    $("lobbyScreen").classList.remove("hidden");
-
-    $("startGameButton").disabled = true;
+    $("playerCount").textContent =
+        room.totalPlayers;
 
     hideDemoControls();
 
     createInvitationControls();
 
-    await generateRoomQR();
+    $("startGameButton").disabled = true;
 
-    listenToRoom();
-    listenToJoinRequests();
-    listenToPlayers();
+    if (room.status === "waiting") {
+
+        showScreen("lobbyScreen");
+
+        renderLobby(room);
+
+        // Start Firebase listeners first.
+        // QR errors must not stop registration.
+
+        listenToRoom();
+        listenToJoinRequests();
+        listenToPlayers();
+
+        await generateRoomQR();
+
+    } else if (room.status === "opening") {
+
+        showScreen("ceremonyScreen");
+
+        $("ceremonyChapter").textContent =
+            "DESTINY AWAITS";
+
+        $("ceremonyTitle").textContent =
+            "พิธีเปิดดวงสำเร็จ!";
+
+        $("ceremonyMessage").textContent =
+            "เต่าทองมหามงคลประทานพร";
+
+        $("enterGameButton")
+            .classList.remove("hidden");
+
+    } else if (room.status === "ready") {
+
+        showReadyScreen();
+
+    } else {
+
+        showScreen("setupScreen");
+
+        alert(
+            "ห้องนี้เริ่มเล่นหรือจบกิจกรรมแล้ว " +
+            "ระบบกู้คืนระหว่างเกมยังไม่เปิดใช้งาน"
+        );
+
+    }
 
 }
 
@@ -397,67 +513,328 @@ function hideDemoControls() {
 
     }
 
-}
+    [
+        "simulateJoinButton",
+        "simulateAllButton",
+        "backButton"
+    ].forEach(id => {
 
-/* ==========================================
-   QR CODE LIBRARY
-========================================== */
+        if ($(id)) {
 
-function loadQRLibrary() {
+            $(id).disabled = true;
 
-    return new Promise((resolve, reject) => {
-
-        if (window.QRCode) {
-
-            resolve();
-
-            return;
+            $(id).classList.add("hidden");
 
         }
-
-        const script =
-            document.createElement("script");
-
-        script.src =
-            "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
-
-        script.onload = resolve;
-
-        script.onerror = () => reject(
-            new Error("โหลด QR Code Library ไม่สำเร็จ")
-        );
-
-        document.head.appendChild(script);
 
     });
 
 }
 
 /* ==========================================
+   LOAD QR CODE LIBRARY
+========================================== */
+
+function loadQRLibrary() {
+
+    if (window.QRCode) {
+
+        return Promise.resolve();
+
+    }
+
+    if (qrLibraryPromise) {
+
+        return qrLibraryPromise;
+
+    }
+
+    qrLibraryPromise = new Promise(
+        (resolve, reject) => {
+
+            const script =
+                document.createElement("script");
+
+            script.src =
+                "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+
+            script.onload = () => {
+
+                if (window.QRCode) {
+
+                    resolve();
+
+                } else {
+
+                    reject(
+                        new Error(
+                            "ไม่พบ QR Code Library"
+                        )
+                    );
+
+                }
+
+            };
+
+            script.onerror = () => {
+
+                reject(
+                    new Error(
+                        "โหลด QR Code Library ไม่สำเร็จ"
+                    )
+                );
+
+            };
+
+            document.head.appendChild(script);
+
+        }
+    ).catch(error => {
+
+        qrLibraryPromise = null;
+
+        throw error;
+
+    });
+
+    return qrLibraryPromise;
+
+}
+
+/* ==========================================
+   INVITATION CONTROLS
+   FIXED VERSION
+========================================== */
+
+function createInvitationControls() {
+
+    if ($("invitationControls")) {
+
+        if ($("invitationLink")) return;
+
+        $("invitationControls").remove();
+
+    }
+
+    const section =
+        document.createElement("div");
+
+    section.id = "invitationControls";
+
+    section.style.cssText = `
+        margin: 25px 0;
+        padding: 20px;
+        border: 1px solid #D6A32966;
+        border-radius: 16px;
+        background: #190B2555;
+    `;
+
+    section.innerHTML = `
+
+        <div class="fortune-label"
+             style="
+                color:#FFE5A3;
+                font-size:16px;
+             ">
+
+            ลิงก์เข้าร่วมกิจกรรม
+
+        </div>
+
+        <input
+            id="invitationLink"
+            type="text"
+            readonly
+            aria-label="ลิงก์เข้าร่วมกิจกรรม"
+            style="
+                font-size:13px;
+                margin:15px 0;
+                text-align:center;
+                color:#FFF9F0;
+                background:#210D28;
+            "
+        >
+
+        <button
+            id="copyInvitationButton"
+            class="secondary-button"
+            type="button"
+            style="
+                font-size:15px;
+                width:100%;
+                margin-bottom:12px;
+            ">
+
+            คัดลอกลิงก์สำหรับเพื่อน
+
+        </button>
+
+        <a
+            id="openInvitationButton"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="secondary-button"
+            style="
+                display:block;
+                width:100%;
+                font-size:14px;
+                text-align:center;
+            ">
+
+            ทดลองเปิดหน้า Player
+
+        </a>
+
+        <p id="invitationStatus"
+           style="
+                color:#FFF9F0;
+                font-size:14px;
+                margin:15px 0 0;
+           ">
+        </p>
+
+        <p id="roomIdDisplay"
+           style="
+                color:#DEC38D;
+                font-size:11px;
+                margin:15px 0 0;
+                overflow-wrap:anywhere;
+           ">
+        </p>
+
+    `;
+
+    // Use a fixed insertion point.
+    // Never overwrite this container.
+
+    $("joinedCounter").before(section);
+
+    $("copyInvitationButton").onclick =
+        async () => {
+
+            const input = $("invitationLink");
+
+            try {
+
+                await navigator.clipboard.writeText(
+                    input.value
+                );
+
+                $("invitationStatus").textContent =
+                    "✓ คัดลอกลิงก์สำเร็จ ส่งให้เพื่อนได้เลย";
+
+                $("invitationStatus").style.color =
+                    "#7FFFA2";
+
+            } catch (error) {
+
+                input.focus();
+                input.select();
+
+                input.setSelectionRange(
+                    0,
+                    input.value.length
+                );
+
+                $("invitationStatus").textContent =
+                    "กรุณาคัดลอกลิงก์จากช่องด้านบน";
+
+                $("invitationStatus").style.color =
+                    "#FFE5A3";
+
+            }
+
+        };
+
+}
+
+/* ==========================================
    GENERATE REAL QR CODE
+   FIXED VERSION
 ========================================== */
 
 async function generateRoomQR() {
 
-    const url = getPlayerJoinURL(roomId);
+    const activeRoomId = roomId;
+
+    const url = getPlayerJoinURL(activeRoomId);
 
     const container = $("qrCode");
 
+    createInvitationControls();
+
+    // Invitation link always works independently
+    // of QR Code library loading.
+
+    $("invitationLink").value = url;
+
+    $("openInvitationButton").href = url;
+
+    $("roomIdDisplay").textContent =
+        "ROOM ID: " + activeRoomId;
+
+    $("invitationStatus").textContent = "";
+
+    // Remove old demo text without touching
+    // the invitation controls.
+
+    const labels =
+        $("lobbyScreen")
+            .querySelectorAll(".status-text");
+
+    labels.forEach(label => {
+
+        if (
+            label.textContent.includes(
+                "QR Code ตัวอย่าง"
+            )
+        ) {
+
+            label.textContent =
+                "SCAN TO JOIN · ONLINE ROOM";
+
+        }
+
+    });
+
+    // QR styling with sufficient white margin.
+
     container.replaceChildren();
+
+    container.style.cssText = `
+        width: 360px;
+        max-width: 100%;
+        padding: 32px;
+        margin: 25px auto;
+        border: 3px solid #FFD447;
+        border-radius: 18px;
+        background: #FFFFFF;
+        box-shadow: 0 0 30px #FFD44744;
+        box-sizing: border-box;
+    `;
+
+    container.textContent =
+        "กำลังสร้าง QR Code...";
+
+    container.style.color = "#333333";
 
     try {
 
         await loadQRLibrary();
 
+        if (activeRoomId !== roomId) return;
+
+        container.replaceChildren();
+
         new window.QRCode(container, {
 
             text: url,
 
-            width: 200,
+            width: 328,
 
-            height: 200,
+            height: 328,
 
-            colorDark: "#190B25",
+            colorDark: "#000000",
 
             colorLight: "#FFFFFF",
 
@@ -466,107 +843,91 @@ async function generateRoomQR() {
 
         });
 
+        // Prevent distorted QR dimensions.
+
+        container.querySelectorAll("img, canvas")
+            .forEach(element => {
+
+                element.style.width = "100%";
+
+                element.style.height = "auto";
+
+                element.style.maxWidth = "100%";
+
+                element.style.imageRendering =
+                    "pixelated";
+
+            });
+
     } catch (error) {
+
+        if (activeRoomId !== roomId) return;
+
+        console.error(error);
 
         container.textContent =
             "ไม่สามารถสร้าง QR Code ได้";
 
-        console.error(error);
+        $("invitationStatus").textContent =
+            "สามารถใช้ลิงก์เข้าร่วมด้านล่างแทนได้";
+
+        $("invitationStatus").style.color =
+            "#FFE5A3";
 
     }
-
-    const label =
-        container.nextElementSibling;
-
-    if (label) {
-
-        label.textContent =
-            "SCAN TO JOIN · ONLINE ROOM";
-
-    }
-
-    $("invitationLink").value = url;
 
 }
 
 /* ==========================================
-   INVITATION CONTROLS
+   RENDER ONLINE LOBBY
 ========================================== */
 
-function createInvitationControls() {
+function renderLobby(room) {
 
-    if ($("invitationControls")) return;
+    const total = room.totalPlayers;
 
-    const section =
-        document.createElement("div");
+    const joined = room.joinedPlayers;
 
-    section.id = "invitationControls";
+    $("joinedCounter").textContent =
+        `${joined} / ${total}`;
 
-    section.style.margin = "25px 0";
+    $("progressFill").style.width =
+        `${joined / total * 100}%`;
 
-    section.innerHTML = `
+    if ($("roomIdDisplay")) {
 
-        <div class="fortune-label">
-            ลิงก์เข้าร่วมกิจกรรม
-        </div>
+        $("roomIdDisplay").textContent =
+            "ROOM ID: " + roomId;
 
-        <input
-            id="invitationLink"
-            readonly
-            style="
-                font-size:12px;
-                margin:12px 0;
-                text-align:center;
-            "
-        >
+    }
 
-        <button
-            id="copyInvitationButton"
-            class="secondary-button"
-            style="font-size:14px">
+    const isFull = joined === total;
 
-            คัดลอกลิงก์สำหรับเพื่อน
+    $("startGameButton").disabled =
 
-        </button>
+        startingGame ||
+        !isFull ||
+        room.status !== "waiting";
 
-        <p id="invitationStatus"
-           class="status-text">
-        </p>
+    if (room.status !== "waiting") {
 
-        <p id="roomIdDisplay"
-           style="
-                color:#DEC38D;
-                font-size:12px;
-                overflow-wrap:anywhere;
-           ">
-        </p>
+        $("lobbyStatus").textContent =
+            "ห้องนี้เริ่มกิจกรรมแล้ว";
 
-    `;
+    } else if (isFull) {
 
-    $("qrCode").after(section);
+        $("lobbyStatus").textContent =
+            "ผู้มีบุญมาครบแล้ว!";
 
-    $("copyInvitationButton").onclick =
-        async () => {
+    } else {
 
-            try {
+        $("lobbyStatus").textContent =
+            `รอผู้เล่นอีก ${total - joined} คน`;
 
-                await navigator.clipboard.writeText(
-                    $("invitationLink").value
-                );
+    }
 
-                $("invitationStatus").textContent =
-                    "คัดลอกลิงก์สำเร็จ";
-
-            } catch (error) {
-
-                $("invitationLink").select();
-
-                $("invitationStatus").textContent =
-                    "กรุณาคัดลอกลิงก์ด้วยตนเอง";
-
-            }
-
-        };
+    $("lobbyStatus").style.color =
+        "#FFF9F0";
 
 }
 
@@ -576,61 +937,29 @@ function createInvitationControls() {
 
 function listenToRoom() {
 
+    const activeRoom = roomRef;
+
     unsubscribeRoom = onSnapshot(
 
-        roomRef,
+        activeRoom,
 
         snapshot => {
+
+            if (roomRef !== activeRoom) return;
 
             if (!snapshot.exists()) {
 
                 $("lobbyStatus").textContent =
                     "ไม่พบห้องเกม";
 
-                $("startGameButton").disabled = true;
+                $("startGameButton").disabled =
+                    true;
 
                 return;
 
             }
 
-            const room = snapshot.data();
-
-            const total = room.totalPlayers;
-
-            const joined = room.joinedPlayers;
-
-            $("joinedCounter").textContent =
-                `${joined} / ${total}`;
-
-            $("progressFill").style.width =
-                `${joined / total * 100}%`;
-
-            $("roomIdDisplay").textContent =
-                "ROOM ID: " + roomId;
-
-            const isFull =
-                joined === total;
-
-            $("startGameButton").disabled =
-                !isFull ||
-                room.status !== "waiting";
-
-            if (room.status !== "waiting") {
-
-                $("lobbyStatus").textContent =
-                    "ห้องนี้เริ่มกิจกรรมแล้ว";
-
-            } else if (isFull) {
-
-                $("lobbyStatus").textContent =
-                    "ผู้มีบุญมาครบแล้ว!";
-
-            } else {
-
-                $("lobbyStatus").textContent =
-                    `รอผู้เล่นอีก ${total - joined} คน`;
-
-            }
+            renderLobby(snapshot.data());
 
         },
 
@@ -639,9 +968,11 @@ function listenToRoom() {
             console.error(error);
 
             $("lobbyStatus").textContent =
-                "ไม่สามารถเชื่อมต่อห้องเกมได้";
+                "เชื่อมต่อห้องเกมไม่สำเร็จ: " +
+                error.message;
 
-            $("startGameButton").disabled = true;
+            $("startGameButton").disabled =
+                true;
 
         }
 
@@ -650,7 +981,7 @@ function listenToRoom() {
 }
 
 /* ==========================================
-   PLAYER REGISTRATION LISTENER
+   LISTEN FOR PLAYER JOIN REQUESTS
 ========================================== */
 
 function listenToJoinRequests() {
@@ -668,16 +999,43 @@ function listenToJoinRequests() {
 
         snapshot => {
 
-            snapshot.docChanges().forEach(change => {
+            if (roomRef !== activeRoom) return;
 
-                if (change.type === "added") {
+            snapshot.docs.forEach(request => {
 
-                    allocatePlayerNumber(
-                        activeRoom,
-                        change.doc.id
-                    ).catch(console.error);
+                if (
+                    request.data().status ===
+                    "rejected"
+                ) return;
 
-                }
+                const key =
+                    activeRoom.id +
+                    "/" +
+                    request.id;
+
+                if (
+                    processingRequests.has(key)
+                ) return;
+
+                processingRequests.add(key);
+
+                allocatePlayerNumber(
+                    activeRoom,
+                    request.id
+                )
+                .catch(error => {
+
+                    console.error(error);
+
+                    $("lobbyStatus").textContent =
+                        "จัดสรรหมายเลขไม่สำเร็จ กรุณา Refresh เพื่อทดลองอีกครั้ง";
+
+                })
+                .finally(() => {
+
+                    processingRequests.delete(key);
+
+                });
 
             });
 
@@ -690,6 +1048,9 @@ function listenToJoinRequests() {
                 error
             );
 
+            $("lobbyStatus").textContent =
+                "ไม่สามารถรับคำขอเข้าร่วมได้";
+
         }
 
     );
@@ -698,6 +1059,7 @@ function listenToJoinRequests() {
 
 /* ==========================================
    ALLOCATE UNIQUE PLAYER NUMBER
+   FIRESTORE TRANSACTION
 ========================================== */
 
 async function allocatePlayerNumber(
@@ -706,7 +1068,9 @@ async function allocatePlayerNumber(
 ) {
 
     if (!isAdminUser(auth.currentUser)) {
+
         return;
+
     }
 
     const playerRef = doc(
@@ -727,112 +1091,141 @@ async function allocatePlayerNumber(
         "numberPool"
     );
 
-    await runTransaction(db, async transaction => {
+    await runTransaction(
+        db,
+        async transaction => {
 
-        const roomSnapshot =
-            await transaction.get(activeRoom);
+            const roomSnapshot =
+                await transaction.get(activeRoom);
 
-        const playerSnapshot =
-            await transaction.get(playerRef);
+            const playerSnapshot =
+                await transaction.get(playerRef);
 
-        const poolSnapshot =
-            await transaction.get(privateRef);
+            const poolSnapshot =
+                await transaction.get(privateRef);
 
-        const requestSnapshot =
-            await transaction.get(requestRef);
+            const requestSnapshot =
+                await transaction.get(requestRef);
 
-        if (
-            !roomSnapshot.exists() ||
-            !requestSnapshot.exists()
-        ) return;
+            if (
+                !roomSnapshot.exists() ||
+                !requestSnapshot.exists()
+            ) return;
 
-        if (playerSnapshot.exists()) {
+            // Existing player keeps their number.
+
+            if (playerSnapshot.exists()) {
+
+                transaction.delete(requestRef);
+
+                return;
+
+            }
+
+            if (
+                requestSnapshot.data().status ===
+                "rejected"
+            ) return;
+
+            const room = roomSnapshot.data();
+
+            if (
+
+                room.status !== "waiting" ||
+
+                room.joinedPlayers >=
+                room.totalPlayers
+
+            ) {
+
+                transaction.update(
+                    requestRef,
+                    {
+                        status: "rejected",
+                        reason: "room_closed"
+                    }
+                );
+
+                return;
+
+            }
+
+            let availableNumbers =
+                poolSnapshot.exists()
+
+                ? poolSnapshot.data()
+                    .availableNumbers
+
+                : Array.from(
+                    {
+                        length:
+                            room.totalPlayers
+                    },
+                    (_, i) => i + 1
+                );
+
+            if (!availableNumbers.length) {
+
+                throw new Error(
+                    "ไม่มีหมายเลขเหลือในระบบ"
+                );
+
+            }
+
+            const randomIndex = Math.floor(
+                Math.random() *
+                availableNumbers.length
+            );
+
+            const assignedNumber =
+                availableNumbers[randomIndex];
+
+            availableNumbers =
+                availableNumbers.filter(
+
+                    number =>
+                        number !== assignedNumber
+
+                );
+
+            transaction.set(playerRef, {
+
+                uid,
+
+                playerNumber: assignedNumber,
+
+                status: "waiting",
+
+                secondChanceUsed: false,
+
+                hasPlayed: false,
+
+                joinedAt: serverTimestamp()
+
+            });
+
+            transaction.set(privateRef, {
+
+                availableNumbers
+
+            });
+
+            transaction.update(activeRoom, {
+
+                joinedPlayers:
+                    room.joinedPlayers + 1
+
+            });
 
             transaction.delete(requestRef);
 
-            return;
-
         }
-
-        const room = roomSnapshot.data();
-
-        if (
-            room.status !== "waiting" ||
-            room.joinedPlayers >= room.totalPlayers
-        ) {
-
-            transaction.update(requestRef, {
-                status: "rejected"
-            });
-
-            return;
-
-        }
-
-        let availableNumbers =
-            poolSnapshot.exists()
-
-            ? poolSnapshot.data().availableNumbers
-
-            : Array.from(
-                { length: room.totalPlayers },
-                (_, i) => i + 1
-            );
-
-        if (!availableNumbers.length) {
-            return;
-        }
-
-        const randomIndex = Math.floor(
-            Math.random() *
-            availableNumbers.length
-        );
-
-        const assignedNumber =
-            availableNumbers[randomIndex];
-
-        availableNumbers =
-            availableNumbers.filter(
-                number => number !== assignedNumber
-            );
-
-        transaction.set(playerRef, {
-
-            uid,
-
-            playerNumber: assignedNumber,
-
-            status: "waiting",
-
-            secondChanceUsed: false,
-
-            hasPlayed: false,
-
-            joinedAt: serverTimestamp()
-
-        });
-
-        transaction.set(privateRef, {
-
-            availableNumbers
-
-        });
-
-        transaction.update(activeRoom, {
-
-            joinedPlayers:
-                room.joinedPlayers + 1
-
-        });
-
-        transaction.delete(requestRef);
-
-    });
+    );
 
 }
 
 /* ==========================================
-   PLAYER COUNT LISTENER
+   PLAYER REGISTRATION LISTENER
 ========================================== */
 
 function listenToPlayers() {
@@ -855,7 +1248,14 @@ function listenToPlayers() {
 
         },
 
-        console.error
+        error => {
+
+            console.error(
+                "Player listener error",
+                error
+            );
+
+        }
 
     );
 
@@ -868,11 +1268,20 @@ function listenToPlayers() {
 async function startOnlineGame() {
 
     if (
+
+        startingGame ||
+
         !roomRef ||
+
         !isAdminUser(auth.currentUser)
+
     ) return;
 
+    startingGame = true;
+
     $("startGameButton").disabled = true;
+
+    const activeRoom = roomRef;
 
     try {
 
@@ -883,7 +1292,9 @@ async function startOnlineGame() {
             async transaction => {
 
                 const snapshot =
-                    await transaction.get(roomRef);
+                    await transaction.get(
+                        activeRoom
+                    );
 
                 if (!snapshot.exists()) {
 
@@ -904,8 +1315,10 @@ async function startOnlineGame() {
                 }
 
                 if (
+
                     room.joinedPlayers !==
                     room.totalPlayers
+
                 ) {
 
                     throw new Error(
@@ -914,20 +1327,21 @@ async function startOnlineGame() {
 
                 }
 
-                transaction.update(roomRef, {
+                transaction.update(
+                    activeRoom,
+                    {
+                        status: "opening",
 
-                    status: "opening",
-
-                    startedAt: serverTimestamp()
-
-                });
+                        startedAt:
+                            serverTimestamp()
+                    }
+                );
 
             }
 
         );
 
-        $("ceremonyScreen")
-            .classList.remove("hidden");
+        showScreen("ceremonyScreen");
 
         $("enterGameButton")
             .classList.add("hidden");
@@ -935,26 +1349,39 @@ async function startOnlineGame() {
         const scenes = [
 
             {
+
                 chapter: "THE AWAKENING",
-                title: "เมื่อดวงดาวโคจรมาบรรจบ",
+
+                title:
+                    "เมื่อดวงดาวโคจรมาบรรจบ",
+
                 message:
                     "ประตูแห่งโชคลาภกำลังเปิดออก..."
+
             },
 
             {
+
                 chapter: "THE ROYAL BLESSING",
+
                 title:
                     "ขอให้ทุกท่านมั่งคั่ง รุ่งเรือง",
+
                 message:
                     "รับพลังมงคลแห่งปี ๒๕๗๐"
+
             },
 
             {
+
                 chapter: "DESTINY AWAITS",
+
                 title:
                     "พิธีเปิดดวงสำเร็จ!",
+
                 message:
                     "เต่าทองมหามงคลประทานพร"
+
             }
 
         ];
@@ -970,9 +1397,7 @@ async function startOnlineGame() {
             $("ceremonyMessage").textContent =
                 scene.message;
 
-            await new Promise(resolve =>
-                setTimeout(resolve, 2000)
-            );
+            await delay(2000);
 
         }
 
@@ -981,61 +1406,118 @@ async function startOnlineGame() {
 
     } catch (error) {
 
-        alert(error.message);
-
         console.error(error);
 
-        $("startGameButton").disabled = false;
+        alert(error.message);
+
+    } finally {
+
+        startingGame = false;
+
+        if (roomRef === activeRoom) {
+
+            try {
+
+                const latest =
+                    await getDoc(activeRoom);
+
+                if (latest.exists()) {
+
+                    renderLobby(latest.data());
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+
+        }
 
     }
 
 }
 
 /* ==========================================
-   ENTER GAME
+   READY SCREEN
+========================================== */
+
+function showReadyScreen() {
+
+    showScreen("readyScreen");
+
+    $("firstDrawButton").disabled = true;
+
+    const status =
+        $("readyScreen")
+            .querySelector(".status-text");
+
+    if (status) {
+
+        status.textContent =
+            "ห้องออนไลน์พร้อมแล้ว — รอเชื่อมระบบเสี่ยงเซียมซี";
+
+    }
+
+}
+
+/* ==========================================
+   ENTER ONLINE GAME
 ========================================== */
 
 async function enterOnlineGame() {
+
+    if (
+        !roomRef ||
+        !isAdminUser(auth.currentUser)
+    ) return;
 
     $("enterGameButton").disabled = true;
 
     try {
 
-        await updateDoc(roomRef, {
+        await runTransaction(
+            db,
+            async transaction => {
 
-            status: "ready"
+                const snapshot =
+                    await transaction.get(roomRef);
 
-        });
+                if (
+                    !snapshot.exists() ||
+                    snapshot.data().status !==
+                    "opening"
+                ) {
 
-        $("ceremonyScreen")
-            .classList.add("hidden");
+                    throw new Error(
+                        "สถานะห้องเกมไม่ถูกต้อง"
+                    );
 
-        $("lobbyScreen")
-            .classList.add("hidden");
+                }
 
-        $("readyScreen")
-            .classList.remove("hidden");
+                transaction.update(
+                    roomRef,
+                    {
+                        status: "ready"
+                    }
+                );
 
-        $("firstDrawButton").disabled = true;
+            }
+        );
 
-        const status =
-            $("readyScreen")
-                .querySelector(".status-text");
-
-        if (status) {
-
-            status.textContent =
-                "ห้องออนไลน์พร้อมแล้ว — รอเชื่อมระบบเสี่ยงเซียมซี";
-
-        }
+        showReadyScreen();
 
     } catch (error) {
 
         alert(error.message);
 
+        console.error(error);
+
     } finally {
 
-        $("enterGameButton").disabled = false;
+        $("enterGameButton").disabled =
+            false;
 
     }
 
@@ -1074,12 +1556,14 @@ function stopListeners() {
 }
 
 /* ==========================================
-   REPLACE DEMO EVENTS
+   REPLACE OLD DEMO EVENTS
 ========================================== */
 
 function replaceButton(id, handler) {
 
     const original = $(id);
+
+    if (!original) return;
 
     const replacement =
         original.cloneNode(true);
@@ -1094,26 +1578,32 @@ function replaceButton(id, handler) {
 }
 
 /* ==========================================
+   RETURN TO SETUP
+========================================== */
+
+function returnToSetup() {
+
+    if (!confirm(
+        "ต้องการกลับไปสร้างห้องใหม่หรือไม่? ห้องเดิมจะยังอยู่ในฐานข้อมูล"
+    )) return;
+
+    stopListeners();
+
+    localStorage.removeItem(ROOM_KEY);
+
+    location.reload();
+
+}
+
+/* ==========================================
    INITIALIZATION
 ========================================== */
 
 async function initialize() {
 
-    [
-        "setupScreen",
-        "lobbyScreen",
-        "readyScreen",
-        "ceremonyScreen",
-        "fortuneGameScreen"
-    ].forEach(id => {
+    createLoginScreen();
 
-        if ($(id)) {
-
-            $(id).classList.add("hidden");
-
-        }
-
-    });
+    showScreen("adminLoginScreen");
 
     replaceButton(
         "createGameButton",
@@ -1130,9 +1620,14 @@ async function initialize() {
         enterOnlineGame
     );
 
+    replaceButton(
+        "resetButton",
+        returnToSetup
+    );
+
     $("firstDrawButton").disabled = true;
 
-    createLoginScreen();
+    hideDemoControls();
 
     try {
 
@@ -1146,6 +1641,10 @@ async function initialize() {
 
     } catch (error) {
 
+        console.error(error);
+
+        showScreen("adminLoginScreen");
+
         $("adminLoginError").textContent =
             error.message;
 
@@ -1153,6 +1652,8 @@ async function initialize() {
 
 }
 
-window.addEventListener("pagehide", stopListeners);
-
 initialize();
+
+/* ==========================================
+   END — ADMIN ONLINE V1.1
+========================================== */
