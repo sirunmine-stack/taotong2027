@@ -1,0 +1,1456 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#190B25">
+
+    <title>
+        My Royal Fortune | Taotong 2027
+    </title>
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+
+        .player-header {
+            padding: 18px;
+            text-align: center;
+            color: #FFE5A3;
+            border-bottom: 1px solid #D6A32955;
+            font-family: var(--font-royal);
+            font-size: 11px;
+            letter-spacing: 3px;
+        }
+
+        .player-hero {
+            margin-bottom: 25px;
+        }
+
+        .player-hero .royal-mascot {
+            width: 160px;
+        }
+
+        .player-hero .royal-title {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .player-hero .royal-subtitle {
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        .ticket-label {
+            color: #FFE5A3;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .ticket-number {
+            font-family: var(--font-royal);
+            font-size: 100px;
+            font-weight: 900;
+            line-height: 1.4;
+        }
+
+        .ticket-caption {
+            font-family: var(--font-royal);
+            color: #DEC38D;
+            font-size: 11px;
+            letter-spacing: 3px;
+        }
+
+        .state-label {
+            font-family: var(--font-royal);
+            color: #FFE5A3;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .player-state-title {
+            font-size: 25px;
+            font-weight: 800;
+            line-height: 1.6;
+        }
+
+        .player-state-message {
+            color: #FFF9F0 !important;
+            -webkit-text-fill-color: #FFF9F0 !important;
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        .player-result-card {
+            margin-top: 20px;
+        }
+
+        .player-result-card .fortune-title {
+            font-size: 34px;
+        }
+
+        .player-result-card .fortune-description {
+            font-size: 17px;
+        }
+
+        .player-result-card .lucky-number {
+            font-size: 100px;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .save-button {
+            margin-top: 22px;
+            font-size: 16px;
+        }
+
+        .notice {
+            color: #FFE5A3;
+            font-size: 13px;
+            line-height: 1.9;
+            margin-top: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #FFD447;
+            box-shadow: 0 0 12px #FFD447;
+            animation: twinkle 1.5s infinite;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        .sparkle-field {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .demo-panel {
+            margin-top: 35px;
+            padding: 18px;
+            border: 1px dashed #B98C3666;
+            border-radius: 14px;
+            background: #190B2555;
+        }
+
+        .demo-panel .secondary-button {
+            font-size: 12px;
+            padding: 10px 14px;
+            margin: 5px 2px;
+            width: auto;
+        }
+
+        .demo-heading {
+            font-family: var(--font-royal);
+            color: #DEC38D;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .player-footer {
+            color: #DEC38D;
+            font-family: var(--font-royal);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- BACKGROUND SPARKLES -->
+
+    <div id="sparkleField"
+         class="sparkle-field">
+    </div>
+
+    <header class="player-header">
+        ♛ ROYAL FORTUNE 2027
+    </header>
+
+    <main class="player-container">
+
+        <!-- ROYAL MASCOT -->
+
+        <section class="player-hero">
+
+            <div class="royal-mascot">
+
+                <svg id="royalMascot"
+                     viewBox="0 0 240 220"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <defs>
+
+                        <linearGradient id="mascotGold"
+                                        x1="0" y1="0"
+                                        x2="1" y2="1">
+
+                            <stop offset="0%"
+                                  stop-color="#FFF9D4"/>
+
+                            <stop offset="25%"
+                                  stop-color="#FFD447"/>
+
+                            <stop offset="55%"
+                                  stop-color="#A76208"/>
+
+                            <stop offset="80%"
+                                  stop-color="#FFE478"/>
+
+                            <stop offset="100%"
+                                  stop-color="#D69A12"/>
+
+                        </linearGradient>
+
+                        <radialGradient id="mascotRuby"
+                                        cx="25%" cy="15%"
+                                        r="90%">
+
+                            <stop offset="0%"
+                                  stop-color="#FFB8A9"/>
+
+                            <stop offset="35%"
+                                  stop-color="#DE294D"/>
+
+                            <stop offset="100%"
+                                  stop-color="#65071F"/>
+
+                        </radialGradient>
+
+                    </defs>
+
+                    <circle cx="120" cy="110" r="101"
+                            fill="none"
+                            stroke="#D6A329"
+                            stroke-dasharray="2 7"/>
+
+                    <circle cx="120" cy="110" r="89"
+                            fill="#FFD4470A"
+                            stroke="#D6A329"/>
+
+                    <path d="M99 75 Q73 40 66 58"
+                          fill="none"
+                          stroke="url(#mascotGold)"
+                          stroke-width="4"/>
+
+                    <path d="M141 75 Q167 40 174 58"
+                          fill="none"
+                          stroke="url(#mascotGold)"
+                          stroke-width="4"/>
+
+                    <ellipse cx="120" cy="75"
+                             rx="29" ry="28"
+                             fill="#281025"
+                             stroke="url(#mascotGold)"
+                             stroke-width="4"/>
+
+                    <path d="M93 60
+                             L88 28
+                             L106 40
+                             L120 12
+                             L134 40
+                             L152 28
+                             L147 60 Z"
+
+                          fill="url(#mascotGold)"
+                          stroke="#FFF3B0"
+                          stroke-width="2"/>
+
+                    <circle cx="120" cy="38" r="6"
+                            fill="#D62948"
+                            stroke="#FFF3B0"/>
+
+                    <path d="M120 94
+                             C58 56 43 128 74 163
+                             Q120 211 166 163
+                             C197 128 182 56 120 94 Z"
+
+                          fill="url(#mascotRuby)"
+                          stroke="url(#mascotGold)"
+                          stroke-width="5"/>
+
+                    <path d="M120 94 V188"
+                          stroke="url(#mascotGold)"
+                          stroke-width="4"/>
+
+                    <g fill="#211024"
+                       stroke="#E9BB3A"
+                       stroke-width="2">
+
+                        <circle cx="88" cy="112" r="11"/>
+                        <circle cx="85" cy="150" r="11"/>
+                        <circle cx="152" cy="112" r="11"/>
+                        <circle cx="155" cy="150" r="11"/>
+
+                    </g>
+
+                    <path d="M70 112 Q75 85 106 94"
+                          stroke="#FFD0C1"
+                          stroke-width="5"
+                          stroke-linecap="round"
+                          fill="none"/>
+
+                </svg>
+
+            </div>
+
+            <h1 class="royal-title">
+                เต่าทองมหามงคล
+            </h1>
+
+            <div class="royal-subtitle">
+                Your Royal Destiny
+            </div>
+
+        </section>
+
+        <!-- PERSONAL NUMBER -->
+
+        <section class="player-ticket">
+
+            <div class="ticket-label">
+                หมายเลขประจำตัวของท่าน
+            </div>
+
+            <div id="myNumber"
+                 class="ticket-number gold-text">
+                --
+            </div>
+
+            <div class="ticket-caption">
+                ROYAL PLAYER
+            </div>
+
+        </section>
+
+        <!-- WAITING SCREEN -->
+
+        <section id="waitingScreen"
+                 class="royal-card">
+
+            <div class="state-label">
+                WAITING FOR DESTINY
+            </div>
+
+            <h2 class="player-state-title gold-text">
+                ท่านได้รับหมายเลขแล้ว
+            </h2>
+
+            <p class="player-state-message">
+                โชคชะตากำลังรอท่านอยู่<br>
+                โปรดรอการเริ่มพิธี
+            </p>
+
+            <div class="loading-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+        </section>
+
+        <!-- YOUR TURN SCREEN -->
+
+        <section id="turnScreen"
+                 class="royal-card your-turn hidden">
+
+            <div class="state-label">
+                YOUR TURN
+            </div>
+
+            <div class="fortune-stars">
+                ✦ ✦ ✦
+            </div>
+
+            <h2 class="player-state-title gold-text">
+                ถึงตาของท่านแล้ว!
+            </h2>
+
+            <p class="player-state-message">
+                โชคชะตากำลังเรียกหาท่าน<br>
+                ขอเชิญไปเสี่ยงเซียมซีที่จอกลาง
+            </p>
+
+        </section>
+
+        <!-- DRAWING SCREEN -->
+
+        <section id="drawingScreen"
+                 class="royal-card hidden">
+
+            <div class="state-label">
+                DESTINY IN PROGRESS
+            </div>
+
+            <div class="fortune-stars glowing">
+                ✦ ✦ ✦
+            </div>
+
+            <h2 class="player-state-title gold-text">
+                กำลังเปิดดวงชะตา
+            </h2>
+
+            <p class="player-state-message">
+                พลังแห่งโชคลาภกำลังมา<br>
+                โปรดรอการเปิดเผยคำทำนาย
+            </p>
+
+            <div class="loading-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+        </section>
+
+        <!-- FORTUNE RESULT -->
+
+        <section id="resultScreen"
+                 class="fortune-card
+                        player-result-card hidden">
+
+            <div class="state-label">
+                THE ROYAL BLESSING
+            </div>
+
+            <h2 id="fortuneTitle"
+                class="fortune-title">
+            </h2>
+
+            <div class="fortune-stars">
+                ✦ ✦ ✦ ✦ ✦
+            </div>
+
+            <hr class="gold-divider">
+
+            <p id="fortuneDescription"
+               class="fortune-description">
+            </p>
+
+            <hr class="gold-divider">
+
+            <div class="fortune-label">
+                หมายเลขเจ้าของของขวัญที่ท่านได้รับ
+            </div>
+
+            <div id="giftNumber"
+                 class="lucky-number">
+                --
+            </div>
+
+            <div class="ticket-caption">
+                YOUR ROYAL REWARD
+            </div>
+
+        </section>
+
+        <!-- SAVE IMAGE -->
+
+        <button id="saveFortuneButton"
+                class="royal-button
+                       full-width
+                       save-button hidden">
+
+            ✦ บันทึกใบเซียมซีเป็นรูปภาพ ✦
+
+        </button>
+
+        <p id="playerNotice"
+           class="notice">
+
+            โปรดเก็บหมายเลขนี้ไว้จนจบกิจกรรม
+
+        </p>
+
+        <!-- TEMPORARY DEVELOPMENT CONTROLS -->
+
+        <section class="demo-panel">
+
+            <div class="demo-heading">
+                DEVELOPMENT MODE
+            </div>
+
+            <button id="simulateScan"
+                    class="secondary-button">
+                จำลองสแกนซ้ำ
+            </button>
+
+            <button id="simulateTurn"
+                    class="secondary-button">
+                จำลองถึงคิว
+            </button>
+
+            <button id="simulateDrawing"
+                    class="secondary-button">
+                จำลองกำลังเสี่ยง
+            </button>
+
+            <button id="simulateResult"
+                    class="secondary-button">
+                จำลองได้รับผล
+            </button>
+
+            <button id="simulateNewDevice"
+                    class="secondary-button">
+                จำลองผู้เล่นใหม่
+            </button>
+
+        </section>
+
+    </main>
+
+    <footer class="player-footer">
+        TAOTONG · ROYAL FORTUNE EDITION
+    </footer>
+
+    <script>
+
+        /* =================================
+           PLAYER FRONTEND — DEMO MODE
+        ================================== */
+
+        const $ = id =>
+            document.getElementById(id);
+
+        const STORAGE_KEY =
+            "taotong2027_player_demo";
+
+        const TOTAL_PLAYERS = 12;
+
+        let player;
+
+        function formatNumber(number) {
+
+            return String(number).padStart(2, "0");
+
+        }
+
+        /* LOCAL PLAYER SESSION */
+
+        function generatePlayer() {
+
+            return {
+
+                number:
+                    Math.floor(
+                        Math.random() * TOTAL_PLAYERS
+                    ) + 1,
+
+                status: "waiting",
+
+                fortune: null
+
+            };
+
+        }
+
+        function savePlayer() {
+
+            try {
+
+                localStorage.setItem(
+                    STORAGE_KEY,
+                    JSON.stringify(player)
+                );
+
+            } catch (error) {
+
+                $("playerNotice").textContent =
+                    "เบราว์เซอร์ไม่อนุญาตให้บันทึก Session";
+
+            }
+
+        }
+
+        function loadPlayer() {
+
+            try {
+
+                const stored =
+                    localStorage.getItem(STORAGE_KEY);
+
+                if (stored) {
+
+                    const data = JSON.parse(stored);
+
+                    if (
+                        Number.isInteger(data.number) &&
+                        data.number >= 1 &&
+                        data.number <= TOTAL_PLAYERS
+                    ) {
+
+                        return data;
+
+                    }
+
+                }
+
+            } catch (error) {
+
+                console.warn(
+                    "Unable to restore player session",
+                    error
+                );
+
+            }
+
+            return generatePlayer();
+
+        }
+
+        /* SCREEN CONTROLLER */
+
+        function showScreen(screenId) {
+
+            const screens = [
+
+                "waitingScreen",
+                "turnScreen",
+                "drawingScreen",
+                "resultScreen"
+
+            ];
+
+            screens.forEach(id => {
+
+                $(id).classList.toggle(
+                    "hidden",
+                    id !== screenId
+                );
+
+            });
+
+            $("saveFortuneButton")
+                .classList.toggle(
+                    "hidden",
+                    screenId !== "resultScreen"
+                );
+
+        }
+
+        /* RENDER PLAYER */
+
+        function renderPlayer() {
+
+            $("myNumber").textContent =
+                formatNumber(player.number);
+
+            switch (player.status) {
+
+                case "turn":
+
+                    showScreen("turnScreen");
+
+                    break;
+
+                case "drawing":
+
+                    showScreen("drawingScreen");
+
+                    break;
+
+                case "completed":
+
+                    if (player.fortune) {
+
+                        renderFortune();
+
+                    } else {
+
+                        showScreen("waitingScreen");
+
+                    }
+
+                    break;
+
+                default:
+
+                    showScreen("waitingScreen");
+
+            }
+
+        }
+
+        function renderFortune() {
+
+            $("fortuneTitle").textContent =
+                player.fortune.title;
+
+            $("fortuneDescription").textContent =
+                player.fortune.description;
+
+            $("giftNumber").textContent =
+                formatNumber(
+                    player.fortune.giftNumber
+                );
+
+            $("playerNotice").textContent =
+                "ท่านสามารถกลับมาเปิดดูใบเซียมซีเดิมได้";
+
+            showScreen("resultScreen");
+
+        }
+
+        /* DEMO PLAYER ACTIONS */
+
+        $("simulateScan")
+            .addEventListener("click", () => {
+
+                player = loadPlayer();
+
+                renderPlayer();
+
+                $("playerNotice").textContent =
+                    "สแกนซ้ำสำเร็จ หมายเลขเดิมของท่านคือ " +
+                    formatNumber(player.number);
+
+            });
+
+        $("simulateTurn")
+            .addEventListener("click", () => {
+
+                player.status = "turn";
+
+                savePlayer();
+
+                renderPlayer();
+
+            });
+
+        $("simulateDrawing")
+            .addEventListener("click", () => {
+
+                player.status = "drawing";
+
+                savePlayer();
+
+                renderPlayer();
+
+            });
+
+        $("simulateResult")
+            .addEventListener("click", () => {
+
+                let giftNumber =
+                    Math.floor(
+                        Math.random() * TOTAL_PLAYERS
+                    ) + 1;
+
+                while (giftNumber === player.number) {
+
+                    giftNumber =
+                        Math.floor(
+                            Math.random() * TOTAL_PLAYERS
+                        ) + 1;
+
+                }
+
+                player.fortune = {
+
+                    title: "มหาเศรษฐี",
+
+                    description:
+                        "ปีนี้เงินทองจะไหลมาเทมา " +
+                        "ขอให้ยอดเงินในบัญชีเติบโต " +
+                        "ยิ่งกว่ายอดช้อปปิ้ง " +
+                        "คิดสิ่งใดขอให้สมปรารถนา",
+
+                    giftNumber: giftNumber
+
+                };
+
+                player.status = "completed";
+
+                savePlayer();
+
+                renderPlayer();
+
+            });
+
+        $("simulateNewDevice")
+            .addEventListener("click", () => {
+
+                if (
+                    !confirm(
+                        "ต้องการล้างข้อมูล Demo เดิมหรือไม่?"
+                    )
+                ) {
+
+                    return;
+
+                }
+
+                const previousNumber = player.number;
+
+                player = generatePlayer();
+
+                while (player.number === previousNumber) {
+
+                    player = generatePlayer();
+
+                }
+
+                savePlayer();
+
+                renderPlayer();
+
+                $("playerNotice").textContent =
+                    "จำลองการเข้าร่วมจากอุปกรณ์ใหม่";
+
+            });
+
+        /* =================================
+           EXPORT IG STORY — 1080 x 1920
+        ================================== */
+
+        function wrapText(
+            ctx,
+            text,
+            x,
+            y,
+            maxWidth,
+            lineHeight
+        ) {
+
+            const segmenter =
+                typeof Intl.Segmenter === "function"
+
+                ? new Intl.Segmenter(
+                    "th",
+                    { granularity: "word" }
+                )
+
+                : null;
+
+            const words = segmenter
+
+                ? Array.from(
+                    segmenter.segment(text),
+                    item => item.segment
+                )
+
+                : Array.from(text);
+
+            let line = "";
+
+            for (const word of words) {
+
+                const testLine = line + word;
+
+                if (
+                    ctx.measureText(testLine).width >
+                    maxWidth &&
+                    line !== ""
+                ) {
+
+                    ctx.fillText(line.trim(), x, y);
+
+                    line = word;
+
+                    y += lineHeight;
+
+                } else {
+
+                    line = testLine;
+
+                }
+
+            }
+
+            if (line) {
+
+                ctx.fillText(line.trim(), x, y);
+
+            }
+
+            return y + lineHeight;
+
+        }
+
+        function loadMascotImage() {
+
+            return new Promise(
+                (resolve, reject) => {
+
+                    const svg =
+                        $("royalMascot").cloneNode(true);
+
+                    const xml =
+                        new XMLSerializer()
+                            .serializeToString(svg);
+
+                    const blob = new Blob(
+
+                        [xml],
+
+                        {
+                            type:
+                            "image/svg+xml;charset=utf-8"
+                        }
+
+                    );
+
+                    const url =
+                        URL.createObjectURL(blob);
+
+                    const image = new Image();
+
+                    image.onload = () => {
+
+                        URL.revokeObjectURL(url);
+
+                        resolve(image);
+
+                    };
+
+                    image.onerror = () => {
+
+                        URL.revokeObjectURL(url);
+
+                        reject(
+                            new Error("Mascot load failed")
+                        );
+
+                    };
+
+                    image.src = url;
+
+                }
+            );
+
+        }
+
+        async function exportFortune() {
+
+            if (!player.fortune) {
+
+                return;
+
+            }
+
+            const button = $("saveFortuneButton");
+
+            button.disabled = true;
+
+            button.textContent =
+                "กำลังสร้างใบเซียมซี...";
+
+            try {
+
+                if (document.fonts) {
+
+                    await Promise.all([
+
+                        document.fonts.load(
+                            '900 80px "Noto Sans Thai"'
+                        ),
+
+                        document.fonts.load(
+                            '500 44px "Noto Sans Thai"'
+                        ),
+
+                        document.fonts.load(
+                            '900 180px "Cinzel"'
+                        )
+
+                    ]);
+
+                }
+
+                const canvas =
+                    document.createElement("canvas");
+
+                canvas.width = 1080;
+
+                canvas.height = 1920;
+
+                const ctx =
+                    canvas.getContext("2d");
+
+                /* BACKGROUND */
+
+                const background =
+                    ctx.createRadialGradient(
+
+                        540, 450, 100,
+                        540, 650, 1600
+
+                    );
+
+                background.addColorStop(
+                    0, "#8B244D"
+                );
+
+                background.addColorStop(
+                    0.4, "#481538"
+                );
+
+                background.addColorStop(
+                    1, "#190B25"
+                );
+
+                ctx.fillStyle = background;
+
+                ctx.fillRect(0, 0, 1080, 1920);
+
+                /* GOLD GRADIENT */
+
+                const gold =
+                    ctx.createLinearGradient(
+
+                        0, 0, 1080, 1920
+
+                    );
+
+                gold.addColorStop(
+                    0, "#FFFCE6"
+                );
+
+                gold.addColorStop(
+                    0.25, "#FFD447"
+                );
+
+                gold.addColorStop(
+                    0.5, "#C18613"
+                );
+
+                gold.addColorStop(
+                    0.75, "#FFF1A0"
+                );
+
+                gold.addColorStop(
+                    1, "#E6AE23"
+                );
+
+                /* GOLD FRAME */
+
+                ctx.strokeStyle = gold;
+
+                ctx.lineWidth = 6;
+
+                ctx.strokeRect(
+                    48, 48, 984, 1824
+                );
+
+                ctx.lineWidth = 2;
+
+                ctx.strokeRect(
+                    66, 66, 948, 1788
+                );
+
+                /* SPARKLES */
+
+                ctx.fillStyle = "#FFF3B0";
+
+                for (let i = 0; i < 95; i++) {
+
+                    const x =
+                        80 + (i * 137) % 920;
+
+                    const y =
+                        80 + (i * 173) % 1760;
+
+                    ctx.globalAlpha =
+                        0.15 + (i % 5) * 0.1;
+
+                    ctx.beginPath();
+
+                    ctx.arc(
+                        x,
+                        y,
+                        i % 4 === 0 ? 3 : 1.5,
+                        0,
+                        Math.PI * 2
+                    );
+
+                    ctx.fill();
+
+                }
+
+                ctx.globalAlpha = 1;
+
+                ctx.textAlign = "center";
+
+                ctx.textBaseline = "middle";
+
+                /* HEADER */
+
+                ctx.fillStyle = "#FFE5A3";
+
+                ctx.font =
+                    '700 27px "Cinzel", serif';
+
+                ctx.fillText(
+                    "ROYAL FORTUNE 2027",
+                    540,
+                    155
+                );
+
+                /* MASCOT */
+
+                const mascot =
+                    await loadMascotImage();
+
+                ctx.drawImage(
+                    mascot,
+                    340,
+                    210,
+                    400,
+                    367
+                );
+
+                /* GAME TITLE */
+
+                ctx.fillStyle = gold;
+
+                ctx.font =
+                    '900 65px "Noto Sans Thai", sans-serif';
+
+                ctx.fillText(
+                    "เต่าทองมหามงคล",
+                    540,
+                    610
+                );
+
+                ctx.fillStyle = "#FFE5A3";
+
+                ctx.font =
+                    '600 25px "Cinzel", serif';
+
+                ctx.fillText(
+                    "THE ROYAL BLESSING",
+                    540,
+                    680
+                );
+
+                /* DIVIDER */
+
+                ctx.strokeStyle = gold;
+
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+
+                ctx.moveTo(160, 735);
+
+                ctx.lineTo(920, 735);
+
+                ctx.stroke();
+
+                /* FORTUNE TITLE */
+
+                ctx.fillStyle = "#FFD447";
+
+                ctx.font =
+                    '900 80px "Noto Sans Thai", sans-serif';
+
+                wrapText(
+
+                    ctx,
+                    player.fortune.title,
+                    540,
+                    835,
+                    850,
+                    95
+
+                );
+
+                ctx.fillStyle = "#FFD447";
+
+                ctx.font = "38px serif";
+
+                ctx.fillText(
+                    "✦ ✦ ✦ ✦ ✦",
+                    540,
+                    940
+                );
+
+                /* FORTUNE DESCRIPTION */
+
+                ctx.fillStyle = "#FFF9F0";
+
+                ctx.font =
+                    '500 44px "Noto Sans Thai", sans-serif';
+
+                wrapText(
+
+                    ctx,
+                    player.fortune.description,
+                    540,
+                    1030,
+                    820,
+                    76
+
+                );
+
+                /* REWARD NUMBER */
+
+                ctx.strokeStyle = gold;
+
+                ctx.beginPath();
+
+                ctx.moveTo(160, 1380);
+
+                ctx.lineTo(920, 1380);
+
+                ctx.stroke();
+
+                ctx.fillStyle = "#FFE5A3";
+
+                ctx.font =
+                    '500 35px "Noto Sans Thai", sans-serif';
+
+                ctx.fillText(
+                    "หมายเลขนำโชคของท่าน",
+                    540,
+                    1450
+                );
+
+                ctx.fillStyle = "#FFD447";
+
+                ctx.font =
+                    '900 200px "Cinzel", serif';
+
+                ctx.fillText(
+
+                    formatNumber(
+                        player.fortune.giftNumber
+                    ),
+
+                    540,
+                    1605
+
+                );
+
+                /* PLAYER NUMBER */
+
+                ctx.fillStyle = "#FFE5A3";
+
+                ctx.font =
+                    '600 27px "Cinzel", serif';
+
+                ctx.fillText(
+
+                    "BLESSED FOR NO. " +
+                    formatNumber(player.number),
+
+                    540,
+                    1760
+
+                );
+
+                ctx.font =
+                    '600 23px "Cinzel", serif';
+
+                ctx.fillText(
+                    "TAOTONG ROYAL FORTUNE",
+                    540,
+                    1810
+                );
+
+                /* EXPORT PNG */
+
+                const blob =
+                    await new Promise(resolve => {
+
+                        canvas.toBlob(
+                            resolve,
+                            "image/png"
+                        );
+
+                    });
+
+                if (!blob) {
+
+                    throw new Error(
+                        "Unable to export image"
+                    );
+
+                }
+
+                const filename =
+
+                    "Taotong-Fortune-" +
+
+                    formatNumber(player.number) +
+
+                    ".png";
+
+                const file = new File(
+
+                    [blob],
+
+                    filename,
+
+                    { type: "image/png" }
+
+                );
+
+                /* MOBILE SHARE SUPPORT */
+
+                if (
+
+                    navigator.canShare &&
+
+                    navigator.canShare({
+                        files: [file]
+                    })
+
+                ) {
+
+                    try {
+
+                        await navigator.share({
+
+                            files: [file],
+
+                            title:
+                                "My Royal Fortune 2027"
+
+                        });
+
+                        return;
+
+                    } catch (error) {
+
+                        if (error.name === "AbortError") {
+
+                            return;
+
+                        }
+
+                    }
+
+                }
+
+                /* DOWNLOAD FALLBACK */
+
+                const url =
+                    URL.createObjectURL(blob);
+
+                const link =
+                    document.createElement("a");
+
+                link.href = url;
+
+                link.download = filename;
+
+                document.body.appendChild(link);
+
+                link.click();
+
+                link.remove();
+
+                setTimeout(() => {
+
+                    URL.revokeObjectURL(url);
+
+                }, 30000);
+
+                $("playerNotice").textContent =
+                    "สร้างใบเซียมซีขนาด 1080 × 1920 สำเร็จ";
+
+            } catch (error) {
+
+                console.error(error);
+
+                $("playerNotice").textContent =
+                    "ไม่สามารถบันทึกรูปได้ กรุณาลองอีกครั้ง";
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent =
+                    "✦ บันทึกใบเซียมซีเป็นรูปภาพ ✦";
+
+            }
+
+        }
+
+        $("saveFortuneButton")
+            .addEventListener(
+                "click",
+                exportFortune
+            );
+
+        /* BACKGROUND SPARKLES */
+
+        function createSparkles() {
+
+            const field = $("sparkleField");
+
+            for (let i = 0; i < 25; i++) {
+
+                const sparkle =
+                    document.createElement("span");
+
+                sparkle.className = "sparkle";
+
+                sparkle.textContent =
+                    i % 3 === 0 ? "✦" : "✧";
+
+                sparkle.style.left =
+                    Math.random() * 100 + "%";
+
+                sparkle.style.top =
+                    Math.random() * 100 + "%";
+
+                sparkle.style.fontSize =
+                    6 + Math.random() * 13 + "px";
+
+                sparkle.style.animationDelay =
+                    Math.random() * 4 + "s";
+
+                field.appendChild(sparkle);
+
+            }
+
+        }
+
+        /* INITIALIZE */
+
+        player = loadPlayer();
+
+        savePlayer();
+
+        renderPlayer();
+
+        createSparkles();
+
+    </script>
+
+</body>
+</html>
