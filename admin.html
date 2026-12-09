@@ -1,0 +1,956 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#190B25">
+
+    <title>
+        Admin | Taotong Royal Fortune 2027
+    </title>
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 5%;
+            border-bottom: 1px solid #D6A32955;
+            background: #190B25AA;
+            color: #FFE5A3;
+            font-size: 13px;
+        }
+
+        .chapter-label {
+            font-family: var(--font-royal);
+            color: #FFE5A3;
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+
+        .admin-badge {
+            border: 1px solid #D6A329;
+            color: #FFE5A3;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        .hero-year {
+            font-family: var(--font-royal);
+            font-size: clamp(55px, 8vw, 95px);
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .setup-card {
+            max-width: 580px;
+            margin: 35px auto;
+        }
+
+        .number-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 35px;
+            margin: 25px auto;
+        }
+
+        .number-control {
+            width: 55px;
+            height: 55px;
+            border: 1px solid #D6A329;
+            border-radius: 14px;
+            background: #48163D;
+            color: #FFE5A3;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .number-control:hover {
+            border-color: #FFF3B0;
+            box-shadow: 0 0 20px #FFD44744;
+        }
+
+        .number-control:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .selected-number {
+            font-family: var(--font-royal);
+            font-size: 80px;
+            font-weight: 900;
+            color: #FFD447;
+            min-width: 120px;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .demo-controls {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #D6A32966;
+        }
+
+        .demo-label {
+            color: #DEC38D;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .ceremony-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            padding: 30px;
+            text-align: center;
+            background:
+                radial-gradient(
+                    circle at center,
+                    #8B244D,
+                    #190B25 70%
+                );
+        }
+
+        .ceremony-content {
+            max-width: 950px;
+            z-index: 2;
+        }
+
+        .ceremony-star {
+            font-size: 95px;
+            color: #FFD447;
+            text-shadow: 0 0 45px #FFD447;
+            animation: float 3s infinite;
+        }
+
+        .ceremony-message {
+            color: #FFF9F0;
+            font-size: clamp(20px, 3vw, 32px);
+            line-height: 1.9;
+        }
+
+        .footer {
+            padding: 20px;
+            text-align: center;
+            font-family: var(--font-royal);
+            color: #DEC38D;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        .sparkle-field {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background Sparkles -->
+
+    <div id="sparkleField"
+         class="sparkle-field">
+    </div>
+
+    <!-- Admin Header -->
+
+    <header class="admin-header">
+
+        <span>
+            ♛ TAOTONG ROYAL FORTUNE
+        </span>
+
+        <span class="admin-badge">
+            ADMIN MODE
+        </span>
+
+    </header>
+
+    <!-- Main Stage -->
+
+    <main class="game-container">
+
+        <!-- Royal Mascot -->
+
+        <div class="royal-mascot">
+
+            <svg viewBox="0 0 240 220"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <defs>
+
+                    <linearGradient id="mascotGold"
+                                    x1="0" y1="0"
+                                    x2="1" y2="1">
+
+                        <stop offset="0%"
+                              stop-color="#FFF9D4"/>
+
+                        <stop offset="25%"
+                              stop-color="#FFD447"/>
+
+                        <stop offset="55%"
+                              stop-color="#A76208"/>
+
+                        <stop offset="80%"
+                              stop-color="#FFE478"/>
+
+                        <stop offset="100%"
+                              stop-color="#D69A12"/>
+
+                    </linearGradient>
+
+                    <radialGradient id="mascotRuby"
+                                    cx="25%" cy="15%"
+                                    r="90%">
+
+                        <stop offset="0%"
+                              stop-color="#FFB8A9"/>
+
+                        <stop offset="35%"
+                              stop-color="#DE294D"/>
+
+                        <stop offset="100%"
+                              stop-color="#65071F"/>
+
+                    </radialGradient>
+
+                </defs>
+
+                <!-- Magic Rings -->
+
+                <circle cx="120" cy="110" r="101"
+                        fill="none"
+                        stroke="#D6A329"
+                        stroke-width="1"
+                        stroke-dasharray="2 7"/>
+
+                <circle cx="120" cy="110" r="89"
+                        fill="#FFD4470A"
+                        stroke="#D6A329"/>
+
+                <!-- Antennas -->
+
+                <path d="M99 75 Q73 40 66 58"
+                      fill="none"
+                      stroke="url(#mascotGold)"
+                      stroke-width="4"/>
+
+                <path d="M141 75 Q167 40 174 58"
+                      fill="none"
+                      stroke="url(#mascotGold)"
+                      stroke-width="4"/>
+
+                <!-- Head -->
+
+                <ellipse cx="120" cy="75"
+                         rx="29" ry="28"
+                         fill="#281025"
+                         stroke="url(#mascotGold)"
+                         stroke-width="4"/>
+
+                <!-- Crown -->
+
+                <path d="M93 60
+                         L88 28
+                         L106 40
+                         L120 12
+                         L134 40
+                         L152 28
+                         L147 60 Z"
+                      fill="url(#mascotGold)"
+                      stroke="#FFF3B0"
+                      stroke-width="2"/>
+
+                <circle cx="120" cy="38" r="6"
+                        fill="#D62948"
+                        stroke="#FFF3B0"/>
+
+                <!-- Gemstone Wings -->
+
+                <path d="M120 94
+                         C58 56 43 128 74 163
+                         Q120 211 166 163
+                         C197 128 182 56 120 94 Z"
+                      fill="url(#mascotRuby)"
+                      stroke="url(#mascotGold)"
+                      stroke-width="5"/>
+
+                <path d="M120 94 V188"
+                      stroke="url(#mascotGold)"
+                      stroke-width="4"/>
+
+                <!-- Onyx Gemstones -->
+
+                <g fill="#211024"
+                   stroke="#E9BB3A"
+                   stroke-width="2">
+
+                    <circle cx="88" cy="112" r="11"/>
+
+                    <circle cx="85" cy="150" r="11"/>
+
+                    <circle cx="152" cy="112" r="11"/>
+
+                    <circle cx="155" cy="150" r="11"/>
+
+                </g>
+
+                <!-- Gemstone Reflection -->
+
+                <path d="M70 112 Q75 85 106 94"
+                      stroke="#FFD0C1"
+                      stroke-width="5"
+                      stroke-linecap="round"
+                      fill="none"/>
+
+            </svg>
+
+        </div>
+
+        <!-- Game Title -->
+
+        <div class="chapter-label">
+            ✦ THE ROYAL GATHERING ✦
+        </div>
+
+        <h1 class="royal-title">
+            เต่าทองมหามงคล
+        </h1>
+
+        <div class="hero-year gold-text">
+            2027
+        </div>
+
+        <div class="royal-subtitle">
+            Royal Fortune Edition
+        </div>
+
+        <!-- =================================
+             SCREEN 01 — SETUP
+        ================================== -->
+
+        <section id="setupScreen"
+                 class="royal-card setup-card">
+
+            <div class="chapter-label">
+                Chapter I
+            </div>
+
+            <h2 class="fortune-title">
+                เปิดประตูแห่งโชคลาภ
+            </h2>
+
+            <p class="fortune-description">
+                กำหนดจำนวนผู้เข้าร่วมพิธี
+            </p>
+
+            <div class="number-selector">
+
+                <button id="decreaseButton"
+                        class="number-control"
+                        aria-label="ลดจำนวนผู้เล่น">
+                    −
+                </button>
+
+                <div id="playerCount"
+                     class="selected-number">
+                    12
+                </div>
+
+                <button id="increaseButton"
+                        class="number-control"
+                        aria-label="เพิ่มจำนวนผู้เล่น">
+                    +
+                </button>
+
+            </div>
+
+            <p class="status-text">
+                จำนวนผู้เล่นทั้งหมด
+            </p>
+
+            <hr class="gold-divider">
+
+            <button id="createGameButton"
+                    class="royal-button full-width">
+
+                ✦ สร้างห้องมหามงคล ✦
+
+            </button>
+
+        </section>
+
+        <!-- =================================
+             SCREEN 02 — WAITING LOBBY
+        ================================== -->
+
+        <section id="lobbyScreen"
+                 class="royal-card lobby-card hidden">
+
+            <div class="chapter-label">
+                Chapter II · Waiting Lobby
+            </div>
+
+            <h2 class="fortune-title">
+                เชิญเหล่าผู้มีบุญเข้าร่วมพิธี
+            </h2>
+
+            <p class="fortune-description">
+                สแกน QR Code เพื่อรับหมายเลขประจำตัว
+            </p>
+
+            <div id="qrCode"
+                 class="qr-container">
+
+                <svg id="demoQR"
+                     viewBox="0 0 21 21"
+                     xmlns="http://www.w3.org/2000/svg">
+                </svg>
+
+            </div>
+
+            <p class="status-text">
+                QR Code ตัวอย่าง — ยังสแกนเข้าห้องจริงไม่ได้
+            </p>
+
+            <div id="joinedCounter"
+                 class="join-counter">
+
+                0 / 12
+
+            </div>
+
+            <p id="lobbyStatus"
+               class="fortune-description">
+
+                กำลังรอผู้เข้าร่วมพิธี
+
+            </p>
+
+            <div class="progress-bar">
+
+                <div id="progressFill"
+                     class="progress-fill">
+                </div>
+
+            </div>
+
+            <hr class="gold-divider">
+
+            <button id="startGameButton"
+                    class="royal-button full-width"
+                    disabled>
+
+                ✦ เริ่มพิธีเปิดดวง ✦
+
+            </button>
+
+            <!-- Temporary Demo Controls -->
+
+            <div class="demo-controls">
+
+                <div class="demo-label">
+                    DEVELOPMENT MODE
+                </div>
+
+                <div class="button-group">
+
+                    <button id="simulateJoinButton"
+                            class="secondary-button">
+
+                        จำลองผู้เล่น +1
+
+                    </button>
+
+                    <button id="simulateAllButton"
+                            class="secondary-button">
+
+                        จำลองเข้าครบทุกคน
+
+                    </button>
+
+                </div>
+
+                <div class="button-group">
+
+                    <button id="backButton"
+                            class="secondary-button">
+
+                        กลับไปตั้งค่า
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =================================
+             SCREEN 03 — READY
+        ================================== -->
+
+        <section id="readyScreen"
+                 class="royal-card setup-card hidden">
+
+            <div class="chapter-label">
+                Chapter III
+            </div>
+
+            <h2 class="fortune-title">
+                ประตูแห่งโชคลาภเปิดแล้ว
+            </h2>
+
+            <p class="fortune-description">
+
+                เหล่าผู้มีบุญพร้อมแล้ว<br>
+
+                ขอให้โชคชะตานำพาทุกท่าน<br>
+
+                ไปพบกับของขวัญแห่งปี
+
+            </p>
+
+            <button id="firstDrawButton"
+                    class="royal-button full-width"
+                    disabled>
+
+                ✦ เสี่ยงเซียมซีเลือกผู้เล่นคนแรก ✦
+
+            </button>
+
+            <p class="status-text"
+               style="margin-top:20px">
+
+                ระบบเสี่ยงเซียมซีจะเชื่อมในขั้นตอนถัดไป
+
+            </p>
+
+            <button id="resetButton"
+                    class="secondary-button">
+
+                กลับไปทดลองใหม่
+
+            </button>
+
+        </section>
+
+    </main>
+
+    <!-- =================================
+         CINEMATIC OPENING CEREMONY
+    ================================== -->
+
+    <section id="ceremonyScreen"
+             class="ceremony-screen hidden">
+
+        <div class="magic-circle"></div>
+
+        <div class="ceremony-content">
+
+            <div class="ceremony-star">
+                ✦
+            </div>
+
+            <div id="ceremonyChapter"
+                 class="chapter-label">
+
+                THE AWAKENING
+
+            </div>
+
+            <h1 id="ceremonyTitle"
+                class="royal-title">
+
+                เมื่อดวงดาวโคจรมาบรรจบ
+
+            </h1>
+
+            <p id="ceremonyMessage"
+               class="ceremony-message">
+
+                ประตูแห่งโชคลาภกำลังเปิดออก...
+
+            </p>
+
+            <button id="enterGameButton"
+                    class="royal-button hidden">
+
+                ✦ เข้าสู่พิธีเสี่ยงเซียมซี ✦
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+
+    <footer class="footer">
+
+        TAOTONG · ROYAL FORTUNE 2027
+
+    </footer>
+
+    <script>
+
+        /* =================================
+           ADMIN FRONTEND — DEMO MODE
+        ================================== */
+
+        const MIN_PLAYERS = 2;
+        const MAX_PLAYERS = 12;
+
+        let totalPlayers = 12;
+        let joinedPlayers = 0;
+
+        const $ = (id) => {
+            return document.getElementById(id);
+        };
+
+        const delay = (ms) => {
+            return new Promise(resolve => {
+                setTimeout(resolve, ms);
+            });
+        };
+
+        /* SCREEN CONTROLLER */
+
+        function showScreen(screenId) {
+
+            const screens = [
+                "setupScreen",
+                "lobbyScreen",
+                "readyScreen"
+            ];
+
+            screens.forEach(id => {
+
+                $(id).classList.toggle(
+                    "hidden",
+                    id !== screenId
+                );
+
+            });
+
+        }
+
+        /* PLAYER COUNT */
+
+        function updatePlayerCount() {
+
+            $("playerCount").textContent =
+                totalPlayers;
+
+            $("decreaseButton").disabled =
+                totalPlayers <= MIN_PLAYERS;
+
+            $("increaseButton").disabled =
+                totalPlayers >= MAX_PLAYERS;
+
+        }
+
+        $("decreaseButton")
+            .addEventListener("click", () => {
+
+                if (totalPlayers > MIN_PLAYERS) {
+
+                    totalPlayers--;
+                    updatePlayerCount();
+
+                }
+
+            });
+
+        $("increaseButton")
+            .addEventListener("click", () => {
+
+                if (totalPlayers < MAX_PLAYERS) {
+
+                    totalPlayers++;
+                    updatePlayerCount();
+
+                }
+
+            });
+
+        /* CREATE GAME */
+
+        $("createGameButton")
+            .addEventListener("click", () => {
+
+                joinedPlayers = 0;
+
+                showScreen("lobbyScreen");
+
+                updateLobby();
+
+            });
+
+        /* LOBBY CONTROLLER */
+
+        function updateLobby() {
+
+            $("joinedCounter").textContent =
+                `${joinedPlayers} / ${totalPlayers}`;
+
+            const progress =
+                joinedPlayers / totalPlayers * 100;
+
+            $("progressFill").style.width =
+                `${progress}%`;
+
+            const isFull =
+                joinedPlayers === totalPlayers;
+
+            $("startGameButton").disabled =
+                !isFull;
+
+            $("simulateJoinButton").disabled =
+                isFull;
+
+            $("simulateAllButton").disabled =
+                isFull;
+
+            if (isFull) {
+
+                $("lobbyStatus").textContent =
+                    "ผู้มีบุญมาครบแล้ว!";
+
+            } else {
+
+                $("lobbyStatus").textContent =
+                    `รอผู้เล่นอีก ${
+                        totalPlayers - joinedPlayers
+                    } คน`;
+
+            }
+
+        }
+
+        /* SIMULATE PLAYER JOIN */
+
+        $("simulateJoinButton")
+            .addEventListener("click", () => {
+
+                joinedPlayers = Math.min(
+                    totalPlayers,
+                    joinedPlayers + 1
+                );
+
+                updateLobby();
+
+            });
+
+        $("simulateAllButton")
+            .addEventListener("click", () => {
+
+                joinedPlayers = totalPlayers;
+
+                updateLobby();
+
+            });
+
+        $("backButton")
+            .addEventListener("click", () => {
+
+                joinedPlayers = 0;
+
+                showScreen("setupScreen");
+
+            });
+
+        /* CINEMATIC OPENING */
+
+        $("startGameButton")
+            .addEventListener("click", async () => {
+
+                if (joinedPlayers !== totalPlayers) {
+                    return;
+                }
+
+                $("startGameButton").disabled = true;
+
+                $("enterGameButton")
+                    .classList.add("hidden");
+
+                $("ceremonyScreen")
+                    .classList.remove("hidden");
+
+                $("ceremonyChapter").textContent =
+                    "THE AWAKENING";
+
+                $("ceremonyTitle").textContent =
+                    "เมื่อดวงดาวโคจรมาบรรจบ";
+
+                $("ceremonyMessage").textContent =
+                    "ประตูแห่งโชคลาภกำลังเปิดออก...";
+
+                await delay(2000);
+
+                $("ceremonyChapter").textContent =
+                    "THE ROYAL BLESSING";
+
+                $("ceremonyTitle").textContent =
+                    "ขอให้ทุกท่านมั่งคั่ง รุ่งเรือง";
+
+                $("ceremonyMessage").textContent =
+                    "รับพลังมงคลแห่งปี ๒๕๗๐";
+
+                await delay(2000);
+
+                $("ceremonyChapter").textContent =
+                    "DESTINY AWAITS";
+
+                $("ceremonyTitle").textContent =
+                    "พิธีเปิดดวงสำเร็จ!";
+
+                $("ceremonyMessage").textContent =
+                    "เต่าทองมหามงคลประทานพร";
+
+                await delay(2000);
+
+                $("enterGameButton")
+                    .classList.remove("hidden");
+
+            });
+
+        $("enterGameButton")
+            .addEventListener("click", () => {
+
+                $("ceremonyScreen")
+                    .classList.add("hidden");
+
+                showScreen("readyScreen");
+
+            });
+
+        $("resetButton")
+            .addEventListener("click", () => {
+
+                joinedPlayers = 0;
+
+                showScreen("setupScreen");
+
+            });
+
+        /* DEMO QR PLACEHOLDER
+           Not a scannable QR code */
+
+        function createDemoQR() {
+
+            let markup = "";
+
+            for (let y = 0; y < 21; y++) {
+
+                for (let x = 0; x < 21; x++) {
+
+                    if ((x*13+y*17+x*y)%7 < 3) {
+
+                        markup += `
+                            <rect
+                                x="${x}"
+                                y="${y}"
+                                width="1"
+                                height="1"
+                                fill="#190B25"
+                            />
+                        `;
+
+                    }
+
+                }
+
+            }
+
+            const corners = [
+                [0, 0],
+                [14, 0],
+                [0, 14]
+            ];
+
+            corners.forEach(([x, y]) => {
+
+                markup += `
+                    <rect x="${x}" y="${y}"
+                          width="7" height="7"
+                          fill="#190B25"/>
+
+                    <rect x="${x+1}" y="${y+1}"
+                          width="5" height="5"
+                          fill="#FFFFFF"/>
+
+                    <rect x="${x+2}" y="${y+2}"
+                          width="3" height="3"
+                          fill="#190B25"/>
+                `;
+
+            });
+
+            $("demoQR").innerHTML = markup;
+
+        }
+
+        /* GOLD SPARKLES */
+
+        function createSparkles() {
+
+            const field = $("sparkleField");
+
+            for (let i = 0; i < 35; i++) {
+
+                const sparkle =
+                    document.createElement("span");
+
+                sparkle.className = "sparkle";
+
+                sparkle.textContent =
+                    i % 3 === 0 ? "✦" : "✧";
+
+                sparkle.style.left =
+                    Math.random() * 100 + "%";
+
+                sparkle.style.top =
+                    Math.random() * 100 + "%";
+
+                sparkle.style.fontSize =
+                    6 + Math.random() * 16 + "px";
+
+                sparkle.style.animationDelay =
+                    Math.random() * 4 + "s";
+
+                field.appendChild(sparkle);
+
+            }
+
+        }
+
+        /* INITIALIZE */
+
+        updatePlayerCount();
+        createDemoQR();
+        createSparkles();
+
+    </script>
+
+</body>
+</html>
