@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Firebase Connection Test</title>
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+
+        .test-container {
+            max-width: 600px;
+            margin: 50px auto;
+            width: 92%;
+        }
+
+        .field {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .field label {
+            display: block;
+            color: #FFE5A3;
+            margin-bottom: 8px;
+        }
+
+        .test-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #D6A32933;
+            color: #FFF9F0;
+        }
+
+        .pending {
+            color: #DEC38D;
+        }
+
+        .success {
+            color: #7FFFA2;
+        }
+
+        .failed {
+            color: #FF929F;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        #errorMessage {
+            color: #FFB0B0;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            text-align: left;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="test-container">
+
+        <div class="royal-subtitle">
+            TAOTONG ROYAL FORTUNE 2027
+        </div>
+
+        <h1 class="royal-title">
+            Firebase Test
+        </h1>
+
+        <section class="royal-card">
+
+            <form id="loginForm">
+
+                <div class="field">
+
+                    <label for="email">
+                        Admin Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        autocomplete="username"
+                        placeholder="อีเมล Admin"
+                        required
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        autocomplete="current-password"
+                        placeholder="รหัสผ่าน Admin"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    id="loginButton"
+                    class="royal-button full-width"
+                    type="submit"
+                    disabled>
+
+                    ทดสอบ Admin Login
+
+                </button>
+
+            </form>
+
+            <hr class="gold-divider">
+
+            <div class="test-row">
+
+                <span>Firebase SDK</span>
+
+                <strong id="sdkStatus"
+                        class="pending">
+                    Pending
+                </strong>
+
+            </div>
+
+            <div class="test-row">
+
+                <span>Authentication</span>
+
+                <strong id="authStatus"
+                        class="pending">
+                    Pending
+                </strong>
+
+            </div>
+
+            <div class="test-row">
+
+                <span>Admin Permission</span>
+
+                <strong id="adminStatus"
+                        class="pending">
+                    Pending
+                </strong>
+
+            </div>
+
+            <div class="test-row">
+
+                <span>Firestore Write</span>
+
+                <strong id="writeStatus"
+                        class="pending">
+                    Pending
+                </strong>
+
+            </div>
+
+            <div class="test-row">
+
+                <span>Firestore Read</span>
+
+                <strong id="readStatus"
+                        class="pending">
+                    Pending
+                </strong>
+
+            </div>
+
+            <p id="errorMessage"
+               role="status"></p>
+
+            <button
+                id="logoutButton"
+                class="secondary-button full-width"
+                disabled>
+
+                Logout
+
+            </button>
+
+        </section>
+
+    </main>
+
+    <script type="module">
+
+        const $ = id =>
+            document.getElementById(id);
+
+        let firebase;
+
+        function setStatus(id, status) {
+
+            const element = $(id);
+
+            element.textContent =
+                status.toUpperCase();
+
+            element.className = status;
+
+        }
+
+        function showError(error) {
+
+            $("errorMessage").textContent =
+
+                (error.code || "ERROR") +
+
+                "\n" +
+
+                error.message;
+
+            console.error(error);
+
+        }
+
+        async function initialize() {
+
+            try {
+
+                firebase = await import(
+                    "./firebase-config.js"
+                );
+
+                await firebase.authReady;
+
+                setStatus(
+                    "sdkStatus",
+                    "success"
+                );
+
+                $("loginButton").disabled = false;
+
+                $("logoutButton").disabled = false;
+
+            } catch (error) {
+
+                setStatus(
+                    "sdkStatus",
+                    "failed"
+                );
+
+                showError(error);
+
+            }
+
+        }
+
+        $("loginForm")
+            .addEventListener("submit", async event => {
+
+                event.preventDefault();
+
+                if (!firebase) return;
+
+                $("loginButton").disabled = true;
+
+                $("errorMessage").textContent = "";
+
+                let currentStep = "authStatus";
+
+                [
+                    "authStatus",
+                    "adminStatus",
+                    "writeStatus",
+                    "readStatus"
+                ].forEach(id =>
+                    setStatus(id, "pending")
+                );
+
+                try {
+
+                    const email =
+                        $("email").value.trim();
+
+                    const password =
+                        $("password").value;
+
+                    /* AUTHENTICATION */
+
+                    const user =
+                        await firebase.loginAdmin(
+                            email,
+                            password
+                        );
+
+                    setStatus(
+                        "authStatus",
+                        "success"
+                    );
+
+                    $("password").value = "";
+
+                    /* ADMIN PERMISSION */
+
+                    currentStep = "adminStatus";
+
+                    if (!firebase.isAdminUser(user)) {
+
+                        throw new Error(
+                            "บัญชีนี้ไม่ใช่ Admin"
+                        );
+
+                    }
+
+                    setStatus(
+                        "adminStatus",
+                        "success"
+                    );
+
+                    /* PRIVATE DATABASE TEST */
+
+                    const testRef =
+                        firebase.doc(
+                            firebase.db,
+                            "games",
+                            "_connection_test",
+                            "private",
+                            "connection"
+                        );
+
+                    const nonce =
+                        crypto.randomUUID();
+
+                    /* FIRESTORE WRITE */
+
+                    currentStep = "writeStatus";
+
+                    await firebase.setDoc(
+                        testRef,
+                        {
+                            type: "connection_test",
+                            adminUid: user.uid,
+                            nonce: nonce,
+                            testedAt:
+                                firebase.serverTimestamp()
+                        }
+                    );
+
+                    setStatus(
+                        "writeStatus",
+                        "success"
+                    );
+
+                    /* FIRESTORE READ */
+
+                    currentStep = "readStatus";
+
+                    const result =
+                        await firebase.getDoc(testRef);
+
+                    if (
+                        !result.exists() ||
+                        result.data().nonce !== nonce
+                    ) {
+
+                        throw new Error(
+                            "ข้อมูลทดสอบไม่ตรงกัน"
+                        );
+
+                    }
+
+                    setStatus(
+                        "readStatus",
+                        "success"
+                    );
+
+                    $("errorMessage").style.color =
+                        "#7FFFA2";
+
+                    $("errorMessage").textContent =
+
+                        "เชื่อมต่อ Firebase สำเร็จครบทุกขั้นตอน!";
+
+                } catch (error) {
+
+                    setStatus(
+                        currentStep,
+                        "failed"
+                    );
+
+                    $("errorMessage").style.color =
+                        "#FFB0B0";
+
+                    showError(error);
+
+                } finally {
+
+                    $("password").value = "";
+
+                    $("loginButton").disabled = false;
+
+                }
+
+            });
+
+        $("logoutButton")
+            .addEventListener("click", async () => {
+
+                try {
+
+                    await firebase.logoutUser();
+
+                    [
+                        "authStatus",
+                        "adminStatus",
+                        "writeStatus",
+                        "readStatus"
+                    ].forEach(id =>
+                        setStatus(id, "pending")
+                    );
+
+                    $("password").value = "";
+
+                    $("errorMessage").textContent =
+                        "Logout สำเร็จ";
+
+                } catch (error) {
+
+                    showError(error);
+
+                }
+
+            });
+
+        initialize();
+
+    </script>
+
+</body>
+
+</html>
