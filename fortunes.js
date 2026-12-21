@@ -1,239 +1,108 @@
 
-/* ==========================================
-   TAOTONG ROYAL FORTUNE 2027
-   FORTUNE COLLECTION V1.0
-========================================== */
+/* TAOTONG ROYAL FORTUNE 2027 — V1.2 */
 
 const FORTUNES = [
-
-    {
-        id: "F001",
-        title: "มหาเศรษฐี",
-        category: "wealth",
-        description: "ปีนี้เงินทองจะไหลมาเทมา ขอให้ยอดเงินในบัญชีเติบโตยิ่งกว่ายอดช้อปปิ้ง คิดสิ่งใดขอให้สมปรารถนา"
-    },
-
-    {
-        id: "F002",
-        title: "มหาเสน่ห์",
-        category: "love",
-        description: "ปีนี้เสน่ห์ของท่านจะเปล่งประกาย คนที่แอบชอบจะเริ่มเข้าหา ขอให้เป็นคนโสดและตรงสเปก"
-    },
-
-    {
-        id: "F003",
-        title: "มหาบารมี",
-        category: "career",
-        description: "ผู้ใหญ่จะเห็นถึงความสามารถของท่าน และมอบหมายงานให้อีกมากมาย ขอให้ครั้งนี้มาพร้อมเงินเดือนที่เพิ่มขึ้น"
-    },
-
-    {
-        id: "F004",
-        title: "มหาโชคลาภ",
-        category: "luck",
-        description: "โชคลาภกำลังเดินทางมาหาท่าน สิ่งที่เฝ้ารอจะค่อย ๆ สมหวัง ขอให้เป็นปีที่หัวใจเต็มไปด้วยความสุข"
-    },
-
-    {
-        id: "F005",
-        title: "ดวงราชินี",
-        category: "funny",
-        description: "ปีนี้ท่านจะสวย จะหล่อ จะดูแพง จนผู้คนต้องเหลียวหลัง แม้ยอดเงินในบัญชีจะไม่ให้ความร่วมมือก็ตาม"
-    },
-
-    {
-        id: "F006",
-        title: "มหาทรัพย์",
-        category: "wealth",
-        description: "เงินเดือนจงเพิ่ม โบนัสจงมา หนี้สินจงหาย ขอให้มีเงินใช้โดยไม่ต้องรอสิ้นเดือน"
-    },
-
-    {
-        id: "F007",
-        title: "เทพแห่งการพักผ่อน",
-        category: "funny",
-        description: "ปีนี้ขอให้วันหยุดยาวขึ้น งานน้อยลง หัวหน้าไม่ทักหลังเลิกงาน และไม่มีประชุมในเช้าวันจันทร์"
-    },
-
-    {
-        id: "F008",
-        title: "ดวงสมหวัง",
-        category: "blessing",
-        description: "สิ่งที่ท่านตั้งใจไว้จะค่อย ๆ เป็นรูปเป็นร่าง ความพยายามที่ผ่านมาไม่สูญเปล่า ขอให้ท่านภูมิใจกับทุกก้าวของตัวเอง"
-    },
-
-    {
-        id: "F009",
-        title: "มหามิตร",
-        category: "friendship",
-        description: "ปีนี้ท่านจะรายล้อมไปด้วยเพื่อนที่ดี กินของอร่อยด้วยกัน หัวเราะด้วยกัน และมีเรื่องให้เม้าท์กันไม่รู้จบ"
-    },
-
-    {
-        id: "F010",
-        title: "เทพแห่งการช้อป",
-        category: "funny",
-        description: "ของที่อยากได้จะลดราคาในวันที่เงินเดือนออก ขอให้ทุกการกดสั่งซื้อได้รับความคุ้มค่า และไม่ต้องหลบหน้าคนส่งพัสดุ"
-    },
-
-    {
-        id: "F011",
-        title: "มหาสุข",
-        category: "health",
-        description: "ขอให้ปีนี้ร่างกายแข็งแรง หลับสบาย ตื่นมาอย่างสดชื่น กินของอร่อยได้อย่างมีความสุข และมีเวลาให้ตัวเองมากขึ้น"
-    },
-
-    {
-        id: "F012",
-        title: "ดวงเนื้อคู่",
-        category: "love",
-        description: "ความรักดี ๆ จะเข้ามาในเวลาที่เหมาะสม ขอให้ได้พบคนที่เข้าใจท่าน รักท่าน และไม่ทำให้ต้องปรึกษาเพื่อนทุกคืน"
-    },
-
-    {
-        id: "F013",
-        title: "มหาความสำเร็จ",
-        category: "career",
-        description: "ประตูแห่งโอกาสกำลังเปิดออก ขอให้ท่านได้ทำงานที่ชอบ ได้รับผลตอบแทนที่คู่ควร และเติบโตในเส้นทางที่เลือก"
-    },
-
-    {
-        id: "F014",
-        title: "ดวงนักเดินทาง",
-        category: "travel",
-        description: "ปีนี้ขอให้ได้เที่ยวในสถานที่ที่ใฝ่ฝัน ตั๋วเครื่องบินราคาดี โรงแรมตรงปก และเพื่อนร่วมทริปไม่เทนัด"
-    },
-
-    {
-        id: "F015",
-        title: "มหาปาฏิหาริย์",
-        category: "luck",
-        description: "เรื่องดี ๆ ที่ไม่คาดคิดกำลังรออยู่ ขอให้จักรวาลใจดีกับท่านเป็นพิเศษ และมีข่าวดีเข้ามาในวันที่ต้องการที่สุด"
-    },
-
-    {
-        id: "F016",
-        title: "เทพแห่งความปัง",
-        category: "funny",
-        description: "ปีนี้ทำอะไรก็ขอให้ปัง ถ่ายรูปมุมไหนก็รอด ลงสตอรี่คนที่อยากให้เห็นก็เห็น และชีวิตดีจนไม่ต้องลง Close Friends"
-    },
-
-    {
-        id: "F017",
-        title: "มหาอิสระ",
-        category: "blessing",
-        description: "ขอให้ท่านมีอิสระในการเลือกใช้ชีวิต มีเงิน มีเวลา และมีความสุขกับสิ่งที่รักโดยไม่ต้องรู้สึกผิด"
-    },
-
-    {
-        id: "F018",
-        title: "ดวงผู้มีบุญ",
-        category: "funny",
-        description: "แต้มบุญที่สะสมมาจะเริ่มทำงาน ขอให้จองบัตรได้ กดของทัน ไม่หลุดคิว และได้สิ่งที่หวังโดยไม่ต้องจ่ายราคารีเซล"
-    },
-
-    {
-        id: "F019",
-        title: "มหาความสุข",
-        category: "blessing",
-        description: "ขอให้ปีนี้มีวันที่ยิ้มมากกว่าวันที่ร้องไห้ ได้รับความรักอย่างที่สมควรได้รับ และมีความสุขกับเรื่องเล็ก ๆ ในทุกวัน"
-    },
-
-    {
-        id: "F020",
-        title: "พรแห่งเต่าทอง",
-        category: "friendship",
-        description: "ไม่ว่าปีนี้ชีวิตจะพาท่านไปที่ไหน ขอให้ยังมีแก๊งเต่าทองเป็นพื้นที่แห่งความสุข มีเสียงหัวเราะ และมีกันไปอีกหลายปี"
-    }
-
+    {id:"F001",title:"มหาเศรษฐี",category:"wealth",description:"ปีนี้เงินทองจะไหลมาเทมา ขอให้ยอดเงินในบัญชีเติบโตยิ่งกว่ายอดช้อปปิ้ง คิดสิ่งใดขอให้สมปรารถนา"},
+    {id:"F002",title:"มหาเสน่ห์",category:"love",description:"ปีนี้เสน่ห์ของท่านจะเปล่งประกาย คนที่แอบชอบจะเริ่มเข้าหา ขอให้เป็นคนโสดและตรงสเปก"},
+    {id:"F003",title:"มหาบารมี",category:"career",description:"ผู้ใหญ่จะเห็นถึงความสามารถของท่าน และมอบหมายงานให้อีกมากมาย ขอให้ครั้งนี้มาพร้อมเงินเดือนที่เพิ่มขึ้น"},
+    {id:"F004",title:"มหาโชคลาภ",category:"luck",description:"โชคลาภกำลังเดินทางมาหาท่าน สิ่งที่เฝ้ารอจะค่อย ๆ สมหวัง ขอให้เป็นปีที่หัวใจเต็มไปด้วยความสุข"},
+    {id:"F005",title:"ดวงราชินี",category:"funny",description:"ปีนี้ท่านจะสวย จะหล่อ จะดูแพง จนผู้คนต้องเหลียวหลัง แม้ยอดเงินในบัญชีจะไม่ให้ความร่วมมือก็ตาม"},
+    {id:"F006",title:"มหาทรัพย์",category:"wealth",description:"เงินเดือนจงเพิ่ม โบนัสจงมา หนี้สินจงหาย ขอให้มีเงินใช้โดยไม่ต้องรอสิ้นเดือน"},
+    {id:"F007",title:"เทพแห่งการพักผ่อน",category:"funny",description:"ปีนี้ขอให้วันหยุดยาวขึ้น งานน้อยลง หัวหน้าไม่ทักหลังเลิกงาน และไม่มีประชุมในเช้าวันจันทร์"},
+    {id:"F008",title:"ดวงสมหวัง",category:"blessing",description:"สิ่งที่ท่านตั้งใจไว้จะค่อย ๆ เป็นรูปเป็นร่าง ความพยายามที่ผ่านมาไม่สูญเปล่า ขอให้ท่านภูมิใจกับทุกก้าวของตัวเอง"},
+    {id:"F009",title:"มหามิตร",category:"friendship",description:"ปีนี้ท่านจะรายล้อมไปด้วยเพื่อนที่ดี กินของอร่อยด้วยกัน หัวเราะด้วยกัน และมีเรื่องให้เม้าท์กันไม่รู้จบ"},
+    {id:"F010",title:"เทพแห่งการช้อป",category:"funny",description:"ของที่อยากได้จะลดราคาในวันที่เงินเดือนออก ขอให้ทุกการกดสั่งซื้อได้รับความคุ้มค่า และไม่ต้องหลบหน้าคนส่งพัสดุ"},
+    {id:"F011",title:"มหาสุข",category:"health",description:"ขอให้ปีนี้ร่างกายแข็งแรง หลับสบาย ตื่นมาอย่างสดชื่น กินของอร่อยได้อย่างมีความสุข และมีเวลาให้ตัวเองมากขึ้น"},
+    {id:"F012",title:"ดวงเนื้อคู่",category:"love",description:"ความรักดี ๆ จะเข้ามาในเวลาที่เหมาะสม ขอให้ได้พบคนที่เข้าใจท่าน รักท่าน และไม่ทำให้ต้องปรึกษาเพื่อนทุกคืน"},
+    {id:"F013",title:"มหาความสำเร็จ",category:"career",description:"ประตูแห่งโอกาสกำลังเปิดออก ขอให้ท่านได้ทำงานที่ชอบ ได้รับผลตอบแทนที่คู่ควร และเติบโตในเส้นทางที่เลือก"},
+    {id:"F014",title:"ดวงนักเดินทาง",category:"travel",description:"ปีนี้ขอให้ได้เที่ยวในสถานที่ที่ใฝ่ฝัน ตั๋วเครื่องบินราคาดี โรงแรมตรงปก และเพื่อนร่วมทริปไม่เทนัด"},
+    {id:"F015",title:"มหาปาฏิหาริย์",category:"luck",description:"เรื่องดี ๆ ที่ไม่คาดคิดกำลังรออยู่ ขอให้จักรวาลใจดีกับท่านเป็นพิเศษ และมีข่าวดีเข้ามาในวันที่ต้องการที่สุด"},
+    {id:"F016",title:"เทพแห่งความปัง",category:"funny",description:"ปีนี้ทำอะไรก็ขอให้ปัง ถ่ายรูปมุมไหนก็รอด ลงสตอรี่คนที่อยากให้เห็นก็เห็น และชีวิตดีจนไม่ต้องลง Close Friends"},
+    {id:"F017",title:"มหาอิสระ",category:"blessing",description:"ขอให้ท่านมีอิสระในการเลือกใช้ชีวิต มีเงิน มีเวลา และมีความสุขกับสิ่งที่รักโดยไม่ต้องรู้สึกผิด"},
+    {id:"F018",title:"ดวงผู้มีบุญ",category:"funny",description:"แต้มบุญที่สะสมมาจะเริ่มทำงาน ขอให้จองบัตรได้ กดของทัน ไม่หลุดคิว และได้สิ่งที่หวังโดยไม่ต้องจ่ายราคารีเซล"},
+    {id:"F019",title:"มหาความสุข",category:"blessing",description:"ขอให้ปีนี้มีวันที่ยิ้มมากกว่าวันที่ร้องไห้ ได้รับความรักอย่างที่สมควรได้รับ และมีความสุขกับเรื่องเล็ก ๆ ในทุกวัน"},
+    {id:"F020",title:"พรแห่งเต่าทอง",category:"friendship",description:"ไม่ว่าปีนี้ชีวิตจะพาท่านไปที่ไหน ขอให้ยังมีแก๊งเต่าทองเป็นพื้นที่แห่งความสุข มีเสียงหัวเราะ และมีกันไปอีกหลายปี"},
+    {id:"F021",title:"โชคดีทุกวัน",category:"blessing",description:"ขอให้ทุกเช้าที่ตื่นมามีเรื่องให้ตั้งตารอ และทุกคืนมีเรื่องดี ๆ ให้ยิ้มก่อนนอน"},
+    {id:"F022",title:"มหาโบนัส",category:"career",description:"ปีนี้ขอให้โบนัสมาพร้อมยอดที่ทำให้ต้องซูมหน้าจอดูซ้ำ ไม่ใช่ซูมดูว่าเลขศูนย์หายไปไหน"},
+    {id:"F023",title:"ดวงนักเดินทาง",category:"luck",description:"ขอให้ได้ไปในที่ที่อยากไป เจอวิวที่สวยกว่าในรูป และไม่มีไฟลต์ดีเลย์"},
+    {id:"F024",title:"ดวงคนถูกรัก",category:"love",description:"ขอให้พบคนที่รักท่านอย่างสบายใจ ไม่ต้องเดาความรู้สึกจากสตอรี่หรือเวลาตอบแชต"},
+    {id:"F025",title:"มหาผ่อนคลาย",category:"blessing",description:"สิ่งหนักใจจะค่อย ๆ คลี่คลาย ขอให้มีเวลาพักโดยไม่ต้องรู้สึกว่าตัวเองขี้เกียจ"},
+    {id:"F026",title:"ดวงเงินเหลือ",category:"wealth",description:"ขอให้สิ้นเดือนยังมีเงินเหลือ ไม่ต้องเปิดแอปธนาคารด้วยความหวาดระแวง"},
+    {id:"F027",title:"เทพแห่งการนอน",category:"funny",description:"ขอให้นอนหลับทันทีที่หัวถึงหมอน ตื่นมาอย่างสดใส และไม่คิดเรื่องงานตอนตีสอง"},
+    {id:"F028",title:"มหามิตร",category:"friendship",description:"เพื่อนดีจะอยู่เคียงข้าง ขอให้มีคนคอยแบ่งความสุขและช่วยกันแบกเรื่องวุ่น ๆ"},
+    {id:"F029",title:"ดวงคนมีไฟ",category:"career",description:"ไอเดียใหม่กำลังมา ขอให้ได้ลงมือทำสิ่งที่ชอบและภูมิใจกับทุกความก้าวหน้า"},
+    {id:"F030",title:"ดวงคิวทอง",category:"funny",description:"ขอให้ไปไหนก็ไม่ต้องต่อคิวนาน ได้โต๊ะร้านโปรดทันที และไม่เจอป้ายของหมด"},
+    {id:"F031",title:"มหาอุปถัมภ์",category:"career",description:"ขอให้เจอคนที่มองเห็นคุณค่าและเปิดโอกาสดี ๆ ให้ท่านเติบโตในแบบของตัวเอง"},
+    {id:"F032",title:"ดวงรักตัวเอง",category:"blessing",description:"ปีนี้ขอให้พูดกับตัวเองด้วยความใจดี และกล้าที่จะเลือกสิ่งที่ทำให้มีความสุข"},
+    {id:"F033",title:"มหาช้อปปิ้ง",category:"funny",description:"ขอให้ของที่เล็งไว้ลดราคาพอดี ได้โค้ดส่งฟรี และซื้อแล้วไม่เจอราคาถูกกว่าในวันถัดมา"},
+    {id:"F034",title:"ดวงอาหารอร่อย",category:"funny",description:"ปีนี้ขอให้ทุกมื้อเจอร้านถูกใจ สั่งอะไรก็อร่อย และเพื่อนไม่แย่งคำสุดท้าย"},
+    {id:"F035",title:"มหาความสำเร็จ",category:"career",description:"สิ่งที่พยายามมานานกำลังออกดอกผล ขอให้ได้ฉลองชัยชนะเล็ก ๆ ระหว่างทางด้วย"},
+    {id:"F036",title:"ดวงเจ้าสัว",category:"wealth",description:"ขอให้รายรับโตขึ้น มีเงินสำรองที่อุ่นใจ และมีงบสำหรับความสุขของตัวเอง"},
+    {id:"F037",title:"ดวงคนไม่ตุย",category:"funny",description:"เรื่องที่คิดว่าจะรอดยาก ขอให้ผ่านฉลุยแบบงง ๆ แล้วกลับมาเล่าให้เพื่อนหัวเราะ"},
+    {id:"F038",title:"มหาเสน่ห์เงียบ",category:"love",description:"เสน่ห์ที่แท้จริงของท่านคือความเป็นตัวเอง ขอให้ได้พบผู้คนที่ชอบท่านในแบบนั้น"},
+    {id:"F039",title:"มหาเวลา",category:"blessing",description:"ขอให้มีเวลาทำสิ่งที่รัก เจอคนที่คิดถึง และอยู่กับปัจจุบันโดยไม่ต้องรีบตลอดเวลา"},
+    {id:"F040",title:"ดวงสายเปย์ตัวเอง",category:"wealth",description:"ขอให้มีเงินซื้อของที่อยากได้โดยไม่เดือดร้อน และเก็บเงินเพื่อความฝันได้ตามใจหวัง"},
+    {id:"F041",title:"เทพแห่งการกดบัตร",category:"funny",description:"ขอให้ระบบไม่ล่ม เลือกที่นั่งได้ตรงใจ และเพื่อนไม่ลืมโอนค่าบัตร"},
+    {id:"F042",title:"ดวงเริ่มใหม่",category:"blessing",description:"ปีนี้เป็นพื้นที่ให้ลองใหม่ได้เสมอ ขอให้สิ่งที่ผ่านมาสอนท่านโดยไม่รั้งท่านไว้"},
+    {id:"F043",title:"มหาบารมีในออฟฟิศ",category:"career",description:"ขอให้ประชุมมีสาระ งานไม่ด่วนตอนเลิกงาน และหัวหน้าเห็นผลงานจริง ๆ"},
+    {id:"F044",title:"ดวงแห่งรอยยิ้ม",category:"friendship",description:"ขอให้ท่านได้หัวเราะจนปวดท้องกับคนที่สบายใจ และเก็บความทรงจำดี ๆ ไว้มากมาย"},
+    {id:"F045",title:"ดวงเน็ตแรง",category:"funny",description:"ขอให้ Wi-Fi ไม่หลุดตอนสำคัญ แบตไม่หมดกลางทาง และโทรศัพท์ไม่เต็มตอนจะถ่ายรูป"},
+    {id:"F046",title:"มหาความกล้า",category:"blessing",description:"ขอให้กล้าเริ่มสิ่งใหม่แม้ยังไม่มั่นใจ และเชื่อว่าตัวเองเรียนรู้ได้ระหว่างทาง"},
+    {id:"F047",title:"ดวงจังหวะดี",category:"luck",description:"ขอให้เจอจังหวะที่เหมาะกับชีวิต ไม่เร็วเกินไป ไม่ช้าเกินไป แต่พอดีกับใจ"},
+    {id:"F048",title:"เทพแห่งวันหยุด",category:"funny",description:"ขอให้วันหยุดไม่ถูกงานตาม ไม่ต้องตั้งปลุก และแผนเที่ยวไม่มีใครเท"},
+    {id:"F049",title:"มหาคำชม",category:"career",description:"ขอให้ความตั้งใจของท่านได้รับการมองเห็น และมีคนชมอย่างจริงใจจนเก็บไว้ยิ้มได้ทั้งวัน"},
+    {id:"F050",title:"ดวงรักดี ๆ",category:"love",description:"ขอให้ความรักไม่ทำให้ต้องย่อขนาดตัวเอง และมีพื้นที่ให้เป็นตัวของตัวเองเต็มที่"},
+    {id:"F051",title:"มหาความสงบ",category:"blessing",description:"ขอให้ใจสงบแม้วันที่รอบตัววุ่นวาย และรู้ว่าการพักเป็นส่วนหนึ่งของการเดินทาง"},
+    {id:"F052",title:"ดวงไม่ติดไฟแดง",category:"funny",description:"ขอให้เดินทางสะดวก รถไม่ติดตอนรีบ และเจอที่จอดรถโดยไม่ต้องวนสามรอบ"},
+    {id:"F053",title:"มหาโอกาส",category:"career",description:"ขอให้ประตูบานใหม่เปิดในจังหวะที่พร้อม และมีแรงใจเลือกหนทางของตัวเอง"},
+    {id:"F054",title:"ดวงเงินทองสมดุล",category:"wealth",description:"ขอให้รายจ่ายเป็นมิตร เงินออมเพิ่มขึ้น และมีความสุขได้โดยไม่ต้องกังวลทุกครั้งที่ใช้เงิน"},
+    {id:"F055",title:"ดวงตัวมัม",category:"funny",description:"ขอให้ทุกชุดที่ใส่คือชุดโปรด ถ่ายรูปมุมไหนก็มั่นใจ และเดินเข้าห้องอย่างตัวแม่"},
+    {id:"F056",title:"มหาสุขภาพใจ",category:"blessing",description:"ขอให้มีพื้นที่ปลอดภัยให้พักใจ มีคนรับฟัง และมีวันที่รู้สึกดีกับตัวเองมากขึ้น"},
+    {id:"F057",title:"ดวงมิตรภาพยืนยาว",category:"friendship",description:"ขอให้ปีนี้ยังมีคนนัดกินข้าว ชวนเที่ยว และรับฟังเรื่องเล่าที่เล่าซ้ำเป็นรอบที่สิบ"},
+    {id:"F058",title:"มหาความสมหวัง",category:"luck",description:"ขอให้สิ่งที่ตั้งใจค่อย ๆ เข้าใกล้ความจริง และพบความสุขที่ไม่ได้คาดไว้ระหว่างทาง"},
+    {id:"F059",title:"ดวงโชคจากเรื่องเล็ก",category:"luck",description:"ขอให้เจอเรื่องดีแบบไม่คาดคิด ทั้งเพลงโปรดที่บังเอิญได้ฟังและข้อความจากคนที่คิดถึง"},
+    {id:"F060",title:"พรปิดท้ายมหามงคล",category:"blessing",description:"ขอให้ปี 2570 เป็นปีที่ได้ใช้ชีวิตอย่างที่อยากใช้ มีความรัก ความสบายใจ และความทรงจำสวยงามกับแก๊งเต่าทอง"}
 ];
 
-/* ==========================================
-   FORTUNE HELPER FUNCTIONS
-========================================== */
-
-/* Get all fortunes */
-
 function getAllFortunes() {
-    return FORTUNES.map(fortune => ({
-        ...fortune
-    }));
+    return FORTUNES.map(fortune => ({ ...fortune }));
 }
-
-/* Get fortune by ID */
 
 function getFortuneById(id) {
-
-    const fortune = FORTUNES.find(
-        item => item.id === id
-    );
-
+    const fortune = FORTUNES.find(item => item.id === id);
     return fortune ? { ...fortune } : null;
-
 }
 
-/* Get available fortunes */
-
-function getAvailableFortunes(
-    usedFortuneIds = [],
-    excludedFortuneIds = []
-) {
-
+function getAvailableFortunes(usedFortuneIds = [], excludedFortuneIds = []) {
     const excludedIds = new Set([
         ...usedFortuneIds,
         ...excludedFortuneIds
     ]);
 
     return FORTUNES
-        .filter(fortune =>
-            !excludedIds.has(fortune.id)
-        )
+        .filter(fortune => !excludedIds.has(fortune.id))
         .map(fortune => ({ ...fortune }));
-
 }
 
-/* Random fortune */
-
-function drawRandomFortune(
-    usedFortuneIds = [],
-    excludedFortuneIds = []
-) {
-
-    const availableFortunes =
-        getAvailableFortunes(
-            usedFortuneIds,
-            excludedFortuneIds
-        );
+function drawRandomFortune(usedFortuneIds = [], excludedFortuneIds = []) {
+    const availableFortunes = getAvailableFortunes(
+        usedFortuneIds,
+        excludedFortuneIds
+    );
 
     if (availableFortunes.length === 0) {
-
-        throw new Error(
-            "ไม่มีคำทำนายเหลือในระบบ"
-        );
-
+        throw new Error("ไม่มีคำทำนายเหลือในระบบ");
     }
 
     const randomIndex = Math.floor(
-        Math.random() *
-        availableFortunes.length
+        Math.random() * availableFortunes.length
     );
 
-    return {
-        ...availableFortunes[randomIndex]
-    };
-
+    return { ...availableFortunes[randomIndex] };
 }
 
-/* Validate fortune collection */
-
-function validateFortuneCollection(
-    totalPlayers
-) {
-
-    if (
-        !Number.isInteger(totalPlayers) ||
-        totalPlayers < 2
-    ) {
+function validateFortuneCollection(totalPlayers) {
+    if (!Number.isInteger(totalPlayers) || totalPlayers < 2) {
         return false;
     }
 
@@ -241,12 +110,11 @@ function validateFortuneCollection(
         FORTUNES.map(fortune => fortune.id)
     );
 
-    const validContent = FORTUNES.every(
-        fortune =>
-            typeof fortune.title === "string" &&
-            fortune.title.trim().length > 0 &&
-            typeof fortune.description === "string" &&
-            fortune.description.trim().length > 0
+    const validContent = FORTUNES.every(fortune =>
+        typeof fortune.title === "string" &&
+        fortune.title.trim().length > 0 &&
+        typeof fortune.description === "string" &&
+        fortune.description.trim().length > 0
     );
 
     return (
@@ -254,7 +122,4 @@ function validateFortuneCollection(
         FORTUNES.length >= totalPlayers + 1 &&
         validContent
     );
-
 }
-
-/* END — FORTUNE COLLECTION V1.0 */
