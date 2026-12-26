@@ -850,3 +850,4 @@ window.addEventListener(
 initialize();
 
 /* END — PLAYER ONLINE V1.0 */
+import "./lucky-draw.js?v=1";
