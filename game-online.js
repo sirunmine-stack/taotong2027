@@ -2282,3 +2282,4 @@ initialize().catch(console.error);
 /* ==========================================
    END — ONLINE GAME ENGINE V1.0
 ========================================== */
+import "./lucky-draw.js?v=1";
